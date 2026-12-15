@@ -4,6 +4,7 @@ A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema re
 
 - `examples` checks every YAML file in a folder against a Gemara schema.
 - `coverage` finds schema rules that no fixture test protects.
+- `bench` times validation on two schema versions.
 
 ## Build
 
@@ -61,13 +62,25 @@ sample repo:
 .\gemara-check.exe coverage .\testdata\coverage-repo
 ```
 
+## bench
+
+```powershell
+.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare C:\path\to\gemara --sizes "10,50,100"
+```
+
+It makes up valid EvaluationLogs with the given numbers of assessments, two evidence items in each, and
+validates each one 5 times. It prints a Markdown table with the fastest, middle and slowest time. Keep the
+quotes around the sizes, because PowerShell treats a bare comma as a list.
+
+On gemara main (879a71c), 200 assessments took 10 to 25 seconds per validation on my laptop, so start small.
+
 ## Exit codes
 
 Read the exit code in PowerShell with `$LASTEXITCODE`.
 
 | Code | Meaning |
 |---|---|
-| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived |
+| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived. `bench`: the run finished |
 | 1 | `examples`: at least one file failed |
 | 2 | The command could not run, for example because a folder is missing |
 
@@ -86,6 +99,7 @@ go test ./...
 - `coverage` does not use the `cue-excludes` lines in `fixtures.yaml`. A change that only those lines would
   notice is counted as survived.
 - `coverage` needs `fixtures.yaml`, which gemara v1.6.0 does not have.
+- `bench` tests only one document shape, and only EvaluationLogs that are valid on both versions.
 - There is no GitHub Action yet.
 
 `testdata/schema-v1.6.0` is an unchanged copy of the Gemara v1.6.0 schema, with its Apache 2.0 license.

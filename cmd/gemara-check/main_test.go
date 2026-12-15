@@ -29,6 +29,9 @@ func TestCommands(t *testing.T) {
 		{"missing schema folder", []string{"examples", testdata + "good", "--schema", "nowhere"}, exitError, "load schema from nowhere"},
 		{"coverage", []string{"coverage", testdata + "coverage-repo"}, exitOK, "| Total | 11 | 3 | 1 | 7 |"},
 		{"coverage without fixtures", []string{"coverage", testSchema}, exitError, "read fixture list"},
+		{"bench", []string{"bench", testSchema, "--compare", testSchema, "--sizes", "1, 2"}, exitOK, "| " + testSchema + " | 2 | "},
+		{"bench without compare", []string{"bench", testSchema}, exitError, "--compare is required"},
+		{"bench bad size", []string{"bench", testSchema, "--compare", testSchema, "--sizes", "1,big"}, exitError, `"big" is not a whole number`},
 		{"no command", nil, exitError, "Usage:"},
 		{"unknown command", []string{"dance"}, exitError, `unknown command "dance"`},
 	}

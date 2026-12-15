@@ -6,10 +6,13 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 
 	"cuelang.org/go/cue/errors"
 
+	"github.com/rishitamimmithi/gemara-check/internal/bench"
 	"github.com/rishitamimmithi/gemara-check/internal/coverage"
 	"github.com/rishitamimmithi/gemara-check/internal/examples"
 	"github.com/rishitamimmithi/gemara-check/internal/schema"
@@ -25,6 +28,7 @@ const (
 const usage = `Usage:
   gemara-check examples <folder> --schema <path>
   gemara-check coverage <repo-path> [--output report.md]
+  gemara-check bench <schema-path> --compare <schema-path> [--sizes 10,50,100]
 `
 
 func main() {
@@ -43,6 +47,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runExamples(args[1:], stdout, stderr)
 	case "coverage":
 		return runCoverage(args[1:], stdout, stderr)
+	case "bench":
+		return runBench(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n%s", args[0], usage)
 		return exitError
@@ -108,6 +114,59 @@ func runCoverage(args []string, stdout, stderr io.Writer) int {
 		len(report.Results), report.Count(coverage.Killed), report.Count(coverage.Invalid),
 		report.Count(coverage.Survived), *output)
 	return exitOK
+}
+
+// runBench times validation on two schema versions and prints a Markdown table.
+func runBench(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("bench", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	compare := flags.String("compare", "", "folder with the second schema version (required)")
+	sizeList := flags.String("sizes", "10,50,100", "numbers of assessments to test, separated by commas")
+	first, err := parseArgs(flags, args)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	if *compare == "" {
+		return fail(stderr, fmt.Errorf("--compare is required"))
+	}
+	sizes, err := parseSizes(*sizeList)
+	if err != nil {
+		return fail(stderr, err)
+	}
+
+	fmt.Fprintf(stdout, "| Schema | Assessments | Fastest | Middle | Slowest |\n|---|---|---|---|---|\n")
+	for _, path := range []string{first, *compare} {
+		value, err := schema.Load(path)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		timings, err := bench.Measure(value, sizes)
+		if err != nil {
+			return fail(stderr, fmt.Errorf("%s: %w", path, err))
+		}
+		for _, t := range timings {
+			fmt.Fprintf(stdout, "| %s | %d | %s | %s | %s |\n", path, t.Size, ms(t.Min), ms(t.Median), ms(t.Max))
+		}
+	}
+	return exitOK
+}
+
+// parseSizes turns "10,50" into the numbers 10 and 50.
+func parseSizes(list string) ([]int, error) {
+	var sizes []int
+	for _, text := range strings.Split(list, ",") {
+		size, err := strconv.Atoi(strings.TrimSpace(text))
+		if err != nil || size < 1 {
+			return nil, fmt.Errorf("--sizes: %q is not a whole number above 0", text)
+		}
+		sizes = append(sizes, size)
+	}
+	return sizes, nil
+}
+
+// ms prints a duration in milliseconds with one decimal.
+func ms(d time.Duration) string {
+	return fmt.Sprintf("%.1f ms", float64(d.Microseconds())/1000)
 }
 
 // parseArgs reads the flags and the one folder argument, in either order.

@@ -38,3 +38,11 @@ Choices I made where the plan was not specific, and why.
   metadata. The other blocks are parts of a document, so failing would mean nothing.
 - **Skill templates were not filled in, except the three from #28.** They contain placeholders, and my choice
   of values could decide the result.
+
+## Milestone 5: bench
+
+- **One document shape:** one evaluation, N assessments, two evidence items each, all with different ids. One
+  shape keeps the table small. Other shapes may give other times.
+- **Only validation is timed.** Building the schema happens once per version and is left out.
+- **One small validation runs before timing starts,** because CUE does some work only on first use.
+- **Five runs per size, showing fastest, middle and slowest.** An average would hide one slow run.

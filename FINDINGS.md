@@ -12,6 +12,7 @@ these yet.
 | 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes |
 | 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) |
 | 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes |
+| 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ |
 
 ## Setup
 
@@ -209,6 +210,66 @@ All unfixed documents fail, all fixed ones pass. First line of each error:
 On main, the fixed documents fail too, with
 `#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}`.
 
+## 6. Validation time for an EvaluationLog
+
+```powershell
+.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare "$T\gemara-main" --sizes "25,50,100,200"
+```
+
+Each document has one evaluation and the given number of assessments, with two evidence items each. Every time
+is for one validation, and each size ran 5 times. Laptop: Intel Core i5-1235U, Go 1.27.5, CUE v0.15.4. Other
+programs were not closed.
+
+Run 1:
+
+| Schema | Assessments | Fastest | Middle | Slowest |
+|---|---|---|---|---|
+| v1.6.0 | 25 | 25.8 ms | 32.4 ms | 36.4 ms |
+| v1.6.0 | 50 | 79.9 ms | 95.1 ms | 126.6 ms |
+| v1.6.0 | 100 | 129.3 ms | 143.5 ms | 150.7 ms |
+| v1.6.0 | 200 | 249.3 ms | 275.7 ms | 369.4 ms |
+| main | 25 | 106.3 ms | 113.1 ms | 140.8 ms |
+| main | 50 | 323.3 ms | 331.8 ms | 379.8 ms |
+| main | 100 | 1725.2 ms | 1811.0 ms | 2366.7 ms |
+| main | 200 | 10731.1 ms | 12478.6 ms | 15629.8 ms |
+
+Run 2, the same command:
+
+| Schema | Assessments | Fastest | Middle | Slowest |
+|---|---|---|---|---|
+| v1.6.0 | 25 | 22.9 ms | 25.7 ms | 29.1 ms |
+| v1.6.0 | 50 | 48.5 ms | 57.5 ms | 62.0 ms |
+| v1.6.0 | 100 | 117.0 ms | 134.1 ms | 136.2 ms |
+| v1.6.0 | 200 | 219.1 ms | 253.3 ms | 266.9 ms |
+| main | 25 | 68.3 ms | 73.1 ms | 85.3 ms |
+| main | 50 | 254.4 ms | 257.9 ms | 264.0 ms |
+| main | 100 | 1328.4 ms | 1421.3 ms | 1792.1 ms |
+| main | 200 | 11888.8 ms | 13135.9 ms | 24326.8 ms |
+
+Run 3, with main first, to see if the order matters:
+
+```powershell
+.\gemara-check.exe bench "$T\gemara-main" --compare .\testdata\schema-v1.6.0 --sizes "25,50,100,200"
+```
+
+| Schema | Assessments | Fastest | Middle | Slowest |
+|---|---|---|---|---|
+| main | 25 | 65.0 ms | 67.4 ms | 73.4 ms |
+| main | 50 | 313.2 ms | 380.3 ms | 430.8 ms |
+| main | 100 | 1812.1 ms | 1910.9 ms | 2093.1 ms |
+| main | 200 | 10226.6 ms | 12779.7 ms | 12830.9 ms |
+| v1.6.0 | 25 | 19.1 ms | 24.0 ms | 30.3 ms |
+| v1.6.0 | 50 | 49.4 ms | 51.5 ms | 52.2 ms |
+| v1.6.0 | 100 | 88.5 ms | 102.7 ms | 110.6 ms |
+| v1.6.0 | 200 | 196.2 ms | 211.9 ms | 231.2 ms |
+
+What the data shows: on main, going from 100 to 200 assessments made the middle time 6.7 to 9.2 times longer.
+On v1.6.0 it was 1.9 to 2.1 times longer.
+
+What it does not show: which rule takes the time. I only timed the whole schema. Other document shapes and
+other computers were not tested.
+
 ## Unconfirmed
 
-Nothing from the runs above failed to reproduce.
+- The exact times in section 6. The pattern was the same in all three runs, but the times moved. For example,
+  the middle time on main with 25 assessments was 113.1 ms, 73.1 ms and 67.4 ms.

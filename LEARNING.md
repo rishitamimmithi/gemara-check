@@ -191,3 +191,70 @@ has its expected result. They were worked out by hand before the first run.
 1. Why must all fixtures be right before the first change?
 2. Why is an invalid change not counted as killed?
 3. Why do 332 surviving changes not mean 332 missing tests?
+
+## Milestone 3: the README
+
+The README says what works, how to run it, and what does not work yet. Each command in it was run first. The
+"What does not work yet" list matters as much as the rest, because a reader could otherwise trust a result too
+much.
+
+### Questions I should be able to answer
+
+1. Why is `--schema` required?
+2. What does `yaml.Validate:39:7` mean in an error?
+3. What can `coverage` not decide for me?
+
+## Milestone 4: the research
+
+No new code. I ran `examples` on real files and wrote down the results in `FINDINGS.md`.
+
+- **Two schema versions**: a file can be right for the release and wrong for main. The website's policy example
+  is one of those. It is not broken, because it says it is for 1.6.0.
+- **Two runs**: if the result changes, something other than the file decides it.
+- **A second tool**: `cue vet` agreed in all 30 cases. If my tool had a mistake, the two would probably differ.
+- **What was left out**: parts of documents and templates with placeholders. A fail there would mean nothing.
+
+Expected output of the main check: the 7 real files pass on v1.6.0. On main 5 pass, and the policy and the risk
+catalog fail with `conflicting values string and {name:...}`. Main wants a role name there, and the file has a
+contact with a name and an email.
+
+### Questions I should be able to answer
+
+1. Why does the website's policy example pass on v1.6.0 and fail on main?
+2. Why are the `.old-url.yaml` files not counted as broken examples?
+3. Why could I not check the templates in the other skills?
+
+## Milestone 5: the bench command
+
+### internal/bench/bench.go
+
+| Function | What it does |
+|---|---|
+| `Measure(schema, sizes)` | Validates a made-up document 5 times for each size and keeps the times |
+| `evaluationLog(n)` | Writes a valid EvaluationLog with `n` assessments as text |
+
+- `time.Now()` and `time.Since(start)` work like a stopwatch. Only the validation is between them.
+- The times are sorted, so the first is the fastest, the last is the slowest, and number 3 of 5 is the middle.
+- A slow run often means the laptop was busy. The middle time is less affected by that than an average.
+- If the document is not valid, `Measure` stops. Timing a failing document would measure something else.
+- `%[1]d` in the text means "put the first value here". It is used several times with the same number.
+
+### In main.go
+
+`runBench` runs `Measure` for both schemas and prints one table. `parseSizes` turns `"10,50"` into numbers and
+refuses anything else. `ms` prints a time in milliseconds.
+
+### Run it
+
+```powershell
+.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare .\testdata\schema-v1.6.0 --sizes "10,20"
+```
+
+Expected: a table with four rows. Both halves should be close, because it is the same schema twice. The exact
+times are different on every run.
+
+### Questions I should be able to answer
+
+1. Why is there one validation before the timing starts?
+2. Why show the middle time and not the average?
+3. The table shows that main is slower. Why does it not show which rule is slow?
