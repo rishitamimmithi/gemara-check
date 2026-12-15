@@ -10,6 +10,7 @@ import (
 
 	"cuelang.org/go/cue/errors"
 
+	"github.com/rishitamimmithi/gemara-check/internal/coverage"
 	"github.com/rishitamimmithi/gemara-check/internal/examples"
 	"github.com/rishitamimmithi/gemara-check/internal/schema"
 )
@@ -23,6 +24,7 @@ const (
 
 const usage = `Usage:
   gemara-check examples <folder> --schema <path>
+  gemara-check coverage <repo-path> [--output report.md]
 `
 
 func main() {
@@ -39,6 +41,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "examples":
 		return runExamples(args[1:], stdout, stderr)
+	case "coverage":
+		return runCoverage(args[1:], stdout, stderr)
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n%s", args[0], usage)
 		return exitError
@@ -76,6 +80,34 @@ func runExamples(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "FAIL %s\n%s", result.File, indent(errors.Details(result.Err, nil)))
 	}
 	return code
+}
+
+// runCoverage exits 0 even when changes survive, because a survivor can be a
+// change that makes no difference. The report is for a person to read.
+func runCoverage(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("coverage", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	output := flags.String("output", "", "file to write the Markdown report to (default: print it)")
+	repo, err := parseArgs(flags, args)
+	if err != nil {
+		return fail(stderr, err)
+	}
+
+	report, err := coverage.Run(repo, stderr)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	if *output == "" {
+		fmt.Fprint(stdout, report.Markdown())
+		return exitOK
+	}
+	if err := os.WriteFile(*output, []byte(report.Markdown()), 0o644); err != nil {
+		return fail(stderr, err)
+	}
+	fmt.Fprintf(stdout, "%d changes: %d killed, %d invalid, %d survived\nreport written to %s\n",
+		len(report.Results), report.Count(coverage.Killed), report.Count(coverage.Invalid),
+		report.Count(coverage.Survived), *output)
+	return exitOK
 }
 
 // parseArgs reads the flags and the one folder argument, in either order.

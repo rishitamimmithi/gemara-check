@@ -1,0 +1,20 @@
+fixtures:
+  - files: [test/test-data/bad-note-no-tags.yaml]
+    definition: '#Note'
+    schema:
+      expect: invalid
+      cue-error: 'incompatible list lengths'
+  - files: [test/test-data/bad-note-size.yaml]
+    definition: '#Note'
+    schema:
+      expect: invalid
+      cue-error: 'invalid value 0'
+  - files: [test/test-data/bad-note-title.yaml]
+    definition: '#Note'
+    schema:
+      expect: invalid
+      cue-error: 'invalid value "shopping"'
+  - files: [test/test-data/good-note.yaml]
+    definition: '#Note'
+    schema:
+      expect: ok
