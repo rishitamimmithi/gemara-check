@@ -1,0 +1,19 @@
+metadata:
+  id: EXAMPLE-CAPABILITIES
+  type: CapabilityCatalog
+  gemara-version: "v1.6.0"
+  version: 1.0.0
+  description: Small capability catalog for tests
+  author:
+    id: security-team
+    name: Security Team
+    type: Human
+title: Example Capability Catalog
+groups:
+  - id: containers
+    title: Containers
+    description: Running and storing containers
+capabilities:
+  - title: Container runtime
+    description: Runs containers
+    group: containers

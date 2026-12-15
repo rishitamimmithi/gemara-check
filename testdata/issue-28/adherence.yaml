@@ -1,0 +1,64 @@
+metadata:
+  id: ACME.PLAT.GW
+  type: Policy
+  gemara-version: "v1.6.0"
+  description: Security rules for the API gateway
+  version: 1.0.0
+  author:
+    id: security-team
+    name: Security Team
+    type: Software Assisted
+  mapping-references:
+    - id: GW-CONTROLS
+      title: Gateway Control Catalog
+      version: 1.0.0
+      url: https://example.com/gateway-controls.yaml
+    - id: GW-RISKS
+      title: Gateway Risk Catalog
+      version: 1.0.0
+      url: https://example.com/gateway-risks.yaml
+    - id: BASE-POLICY
+      title: Base Security Policy
+      version: 1.0.0
+      url: https://example.com/base-policy.yaml
+title: API Gateway Security Policy
+contacts:
+  responsible:
+    - name: Platform Team
+  accountable:
+    - name: Security Lead
+scope:
+  in:
+    technologies:
+      - API gateway
+imports:
+  catalogs:
+    - reference-id: GW-CONTROLS
+adherence:
+  evaluation-methods:
+    - type: Behavioral
+      mode: Automated
+      description: Scan the gateway settings
+      executor:
+        id: platform-team
+        name: Platform Team
+        type: Team
+  assessment-plans:
+    - id: ACME.PLAT.GW.AP01
+      requirement-id: GW.C01.TR01
+      frequency: Quarterly
+      evaluation-methods:
+        - type: Behavioral
+          mode: Automated
+          description: Scan the gateway settings
+      evidence-requirements: Scan report
+      parameters:
+        - id: tls-version
+          label: TLS version
+          description: Lowest TLS version allowed
+          accepted-values:
+            - "1.3"
+  enforcement-methods:
+    - type: Remediate
+      description: Fix the setting
+  non-compliance: Tell the security team

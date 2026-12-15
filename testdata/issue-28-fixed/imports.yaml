@@ -1,0 +1,41 @@
+metadata:
+  id: ACME.PLAT.GW
+  type: Policy
+  gemara-version: "v1.6.0"
+  description: Security rules for the API gateway
+  version: 1.0.0
+  author:
+    id: security-team
+    name: Security Team
+    type: Software Assisted
+  mapping-references:
+    - id: GW-CONTROLS
+      title: Gateway Control Catalog
+      version: 1.0.0
+      url: https://example.com/gateway-controls.yaml
+    - id: GW-RISKS
+      title: Gateway Risk Catalog
+      version: 1.0.0
+      url: https://example.com/gateway-risks.yaml
+    - id: BASE-POLICY
+      title: Base Security Policy
+      version: 1.0.0
+      url: https://example.com/base-policy.yaml
+title: API Gateway Security Policy
+contacts:
+  responsible:
+    - name: Platform Team
+  accountable:
+    - name: Security Lead
+scope:
+  in:
+    technologies:
+      - API gateway
+imports:
+  catalogs:
+    - reference-id: GW-CONTROLS
+  policies:
+    - reference-id: BASE-POLICY
+      remarks: Company-wide rules
+adherence:
+  non-compliance: Tell the security team
