@@ -1,0 +1,91 @@
+# gemara-check
+
+A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema repositories.
+
+- `examples` checks every YAML file in a folder against a Gemara schema.
+- `coverage` finds schema rules that no fixture test protects.
+
+## Build
+
+You need Go 1.26 or newer. In Windows PowerShell:
+
+```powershell
+cd C:\Users\rishi\gemara-check
+go build ./cmd/gemara-check
+```
+
+This creates `gemara-check.exe` in the current folder.
+
+## examples
+
+```powershell
+.\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
+```
+
+```
+PASS testdata\good\capability-catalog.yaml
+PASS testdata\good\policy.yaml
+```
+
+A file that does not match is printed as `FAIL`, with the CUE error under it:
+
+```powershell
+.\gemara-check.exe examples .\testdata\bad --schema .\testdata\schema-v1.6.0
+```
+
+`--schema` is the folder with the Gemara `.cue` files, such as a gemara checkout. It is required because
+a file can be valid on one version and not on another. Subfolders are checked too.
+
+In an error, `yaml.Validate:39:7` means line 39, column 7 of the YAML file.
+
+## coverage
+
+```powershell
+.\gemara-check.exe coverage C:\path\to\gemara --output report.md
+```
+
+It loosens one schema rule at a time, in memory, and runs every fixture listed in
+`test/test-data/fixtures.yaml`. Your gemara files are not changed. The report groups the results by schema
+file. Without `--output` the report is printed.
+
+| Result | Meaning |
+|---|---|
+| Killed | A fixture noticed the change |
+| Survived | No fixture noticed. Either a test is missing, or the change makes no difference |
+| Invalid | The changed schema does not compile, so this says nothing about the tests |
+
+A run on gemara main (879a71c, 534 changes) took 3 to 4 minutes on my laptop. For a quick try, use the
+sample repo:
+
+```powershell
+.\gemara-check.exe coverage .\testdata\coverage-repo
+```
+
+## Exit codes
+
+Read the exit code in PowerShell with `$LASTEXITCODE`.
+
+| Code | Meaning |
+|---|---|
+| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived |
+| 1 | `examples`: at least one file failed |
+| 2 | The command could not run, for example because a folder is missing |
+
+## Tests
+
+```powershell
+go test ./...
+```
+
+## What does not work yet
+
+- `examples` may not show every error in a file. Fix what it shows and run it again.
+- `examples` reports every YAML file that is not a Gemara document as `FAIL`. There is no way to skip files.
+- `examples` does not read YAML inside Markdown files.
+- `coverage` cannot tell a missing test from a change that makes no difference. A person has to decide.
+- `coverage` does not use the `cue-excludes` lines in `fixtures.yaml`. A change that only those lines would
+  notice is counted as survived.
+- `coverage` needs `fixtures.yaml`, which gemara v1.6.0 does not have.
+- There is no GitHub Action yet.
+
+`testdata/schema-v1.6.0` is an unchanged copy of the Gemara v1.6.0 schema, with its Apache 2.0 license.
