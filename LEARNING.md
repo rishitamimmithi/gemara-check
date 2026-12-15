@@ -53,10 +53,13 @@ the folder is missing. `Result.Err` means "this file is wrong". They are separat
 different exit codes.
 
 `checkFile` does this:
-1. `gemara.DetectType` reads only `metadata.type`, for example `Policy`.
-2. If the type is absent, `DetectType` gives `InvalidArtifact` and no error, so we check for that ourselves.
-3. Adding `#` gives the definition name, `#Policy`.
-4. `yaml.Validate` compares the document with the definition. The result is `nil` when it matches.
+1. It removes a hidden mark (a "byte order mark") that Windows PowerShell can put at the start of a file.
+   `DetectType` does not find the type after it.
+2. `gemara.DetectType` returns the value of `metadata.type`, for example `Policy`. It has to parse the whole
+   file for that, so a repeated key anywhere in the file already fails here.
+3. If the type is absent, `DetectType` gives `InvalidArtifact` and no error, so we check for that ourselves.
+4. Adding `#` gives the definition name, `#Policy`.
+5. `yaml.Validate` compares the document with the definition. The result is `nil` when it matches.
 
 Why not go-gemara's `Load`? It copies YAML into Go structs, ignores fields it does not know, and never reads
 the CUE rules.
@@ -70,7 +73,7 @@ the CUE rules.
 | `runExamples` | Reads the flags, loads the schema, checks, prints |
 | `parseArgs` | Reads flags and the folder in either order |
 | `indent` | Puts spaces before each error line |
-| `fail` | Prints why the command could not run and returns 2 |
+| `fail` | Prints why the command could not run and returns 2. For `--help` it returns 0 |
 
 `run` gets its output as an `io.Writer`, which means "anything you can write text to". The real program gives
 it the screen. A test gives it a `strings.Builder` and then reads the text.
@@ -112,8 +115,8 @@ Expected: two `PASS` lines, then `0`. With `.\testdata\bad` expect one `FAIL` wi
 
 ### The idea
 
-If I remove a rule and all tests still pass, no test protects that rule. The tool tries this for each rule.
-This method is called mutation testing.
+If I loosen a rule and all tests still pass, no test protects that rule. The tool tries this for the 7 kinds of
+rules in the table below, not for every rule. This method is called mutation testing.
 
 ### How it fits together
 
@@ -154,14 +157,16 @@ how `listChanges` only counts.
 In CUE, `_` means "anything". So `(X) | _` accepts anything, but still mentions `X`. CUE does not compile when
 a `let` or an import is unused, so this keeps the schema working.
 
-`removeUnusedImports` exists for the same reason. `shortText` makes the one-line text for the report.
+`removeUnusedImports` exists for the same reason. It looks for uses such as `list.Contains` in the tree.
+`removeComments` deletes comments first, so the report shows the rule and not the comment above it. `shortText` makes the one-line text for the report.
 
 ### internal/coverage/coverage.go
 
 - `Outcome` is a number with a name: `Survived`, `Killed` or `Invalid`. `iota` counts up from 0.
 - `Result` contains a `Change` without a field name. This is called embedding. It lets us write `result.Kind`
   instead of `result.Change.Kind`.
-- `Run` does the whole job. It first checks that every fixture is right, or all changes would look killed.
+- `Run` does the whole job. It first checks that every fixture is right, or all changes would look killed. It
+  also stops if it finds no rules to change.
 - `try` tests one change. It parses the files again each time, because the last change edited the tree.
 
 The changed files go to CUE as an **overlay**: text in memory that CUE uses instead of the files on disk. This
@@ -211,7 +216,8 @@ No new code. I ran `examples` on real files and wrote down the results in `FINDI
 - **Two schema versions**: a file can be right for the release and wrong for main. The website's policy example
   is one of those. It is not broken, because it says it is for 1.6.0.
 - **Two runs**: if the result changes, something other than the file decides it.
-- **A second tool**: `cue vet` agreed in all 30 cases. If my tool had a mistake, the two would probably differ.
+- **A second tool**: `cue vet` agreed in all 30 cases. Both use the same CUE code, so this checks that my tool
+  picks the right file, definition and schema. It does not check CUE itself.
 - **What was left out**: parts of documents and templates with placeholders. A fail there would mean nothing.
 
 Expected output of the main check: the 7 real files pass on v1.6.0. On main 5 pass, and the policy and the risk
@@ -231,18 +237,20 @@ contact with a name and an email.
 | Function | What it does |
 |---|---|
 | `Measure(schema, sizes)` | Validates a made-up document 5 times for each size and keeps the times |
+| `summarize(size, durations)` | Sorts the times and picks the fastest, middle and slowest |
 | `evaluationLog(n)` | Writes a valid EvaluationLog with `n` assessments as text |
 
 - `time.Now()` and `time.Since(start)` work like a stopwatch. Only the validation is between them.
 - The times are sorted, so the first is the fastest, the last is the slowest, and number 3 of 5 is the middle.
 - A slow run often means the laptop was busy. The middle time is less affected by that than an average.
+- On Windows a very short run can even measure as 0 ms, so times of a few milliseconds are not reliable.
 - If the document is not valid, `Measure` stops. Timing a failing document would measure something else.
 - `%[1]d` in the text means "put the first value here". It is used several times with the same number.
 
 ### In main.go
 
-`runBench` runs `Measure` for both schemas and prints one table. `parseSizes` turns `"10,50"` into numbers and
-refuses anything else. `ms` prints a time in milliseconds.
+`runBench` loads both schemas first, so a wrong path is reported right away. Then it runs `Measure`
+for both and prints one table. `parseSizes` turns `"10,50"` into numbers and refuses anything else. `ms` prints a time in milliseconds.
 
 ### Run it
 

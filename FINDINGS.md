@@ -48,7 +48,7 @@ In raw errors, I shortened the temporary folder to `$T`.
 534 changes: 172 killed, 30 invalid, 332 survived
 ```
 
-This matches my known result. Two runs gave identical reports. My old program, run again on the same files,
+This matches my known result. Two runs of the final version gave identical reports. My old program, run again on the same files,
 gave the same totals, the same 332 surviving changes and the same 30 invalid changes.
 
 The old program and the new command share the same logic, so this shows the move was correct. It does not
@@ -171,7 +171,8 @@ the same as the two above. The other YAML blocks in the pages are parts of docum
 ### Second check
 
 I also ran the normal `cue` tool (v0.15.4) on the 7 real files and the 8 copied documents, on both versions.
-It agreed on pass or fail in all 30 cases. For example, from the folder `$T\gemara-main`:
+It agreed on pass or fail in all 30 cases. Both use the same CUE code, so this checks my tool and not CUE
+itself. For example, from the folder `$T\gemara-main`:
 
 ```powershell
 cue vet -c -d '#Policy' . "$T\website\how-to\policy\policy-example.yaml"

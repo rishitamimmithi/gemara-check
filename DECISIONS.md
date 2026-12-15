@@ -28,6 +28,11 @@ Choices I made where the plan was not specific, and why.
 - **Invalid changes are listed in the report.** My old program counted them separately too. Listing them shows
   which rules the run could not test.
 - **`cue-excludes` is ignored, like in my old program.** Using it could change the known result.
+- **Every invalid fixture needs a `cue-error`.** Without one, any error would count, so the fixture could hide a
+  change. Gemara's own test has the same rule.
+- **Comments are removed before looking for rules.** My old program kept them, so 137 of the 362 rules in the
+  gemara report started with a comment. The results did not change.
+- **No new kinds of change were added.** The README lists what is not tried. New kinds would change the 534.
 - **The sample repo is tiny and not a Gemara schema,** so the expected result can be worked out by hand.
 
 ## Milestone 4: research
