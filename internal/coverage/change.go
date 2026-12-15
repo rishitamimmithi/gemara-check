@@ -70,6 +70,7 @@ func (w *walker) hit(kind string, node ast.Node) bool {
 // inside the current one.
 func (w *walker) walk(files []*ast.File) {
 	for _, file := range files {
+		removeComments(file)
 		astutil.Apply(file, func(c astutil.Cursor) bool {
 			switch node := c.Node().(type) {
 			case *ast.Attribute, *ast.ImportDecl:
@@ -176,32 +177,51 @@ func (w *walker) visitBinary(c astutil.Cursor, node *ast.BinaryExpr) bool {
 // removeUnusedImports drops imports that a change left unused. CUE refuses to
 // compile a file with an unused import.
 func removeUnusedImports(file *ast.File) error {
-	text, err := format.Node(file)
-	if err != nil {
-		return err
-	}
+	// A use of a package looks like list.Contains: a name, a dot, another name.
+	used := map[string]bool{}
+	ast.Walk(file, func(node ast.Node) bool {
+		if selector, ok := node.(*ast.SelectorExpr); ok {
+			if name, ok := selector.X.(*ast.Ident); ok {
+				used[name.Name] = true
+			}
+		}
+		return true
+	}, nil)
+
 	var kept []ast.Decl
 	for _, decl := range file.Decls {
 		if imports, ok := decl.(*ast.ImportDecl); ok {
-			var used []*ast.ImportSpec
+			var specs []*ast.ImportSpec
 			for _, spec := range imports.Specs {
 				importPath, err := strconv.Unquote(spec.Path.Value)
 				if err != nil {
 					return err
 				}
-				if strings.Contains(string(text), path.Base(importPath)+".") {
-					used = append(used, spec)
+				name := path.Base(importPath)
+				if spec.Name != nil {
+					name = spec.Name.Name
+				}
+				if used[name] {
+					specs = append(specs, spec)
 				}
 			}
-			if len(used) == 0 {
+			if len(specs) == 0 {
 				continue
 			}
-			imports.Specs = used
+			imports.Specs = specs
 		}
 		kept = append(kept, decl)
 	}
 	file.Decls = kept
 	return nil
+}
+
+// removeComments deletes the comments, so only rules end up in the report.
+func removeComments(file *ast.File) {
+	ast.Walk(file, func(node ast.Node) bool {
+		ast.SetComments(node, nil)
+		return true
+	}, nil)
 }
 
 // shortText returns the source of a node on one line, at most 110 characters.

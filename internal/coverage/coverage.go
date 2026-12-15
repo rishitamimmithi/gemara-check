@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 
+	"cuelang.org/go/cue"
+
 	"github.com/rishitamimmithi/gemara-check/internal/schema"
 )
 
@@ -56,6 +58,9 @@ func Run(repo string, progress io.Writer) (Report, error) {
 		return Report{}, err
 	}
 	for _, f := range fixtures {
+		if !original.LookupPath(cue.ParsePath(f.definition)).Exists() {
+			return Report{}, fmt.Errorf("fixture %s: the schema has no %s definition", f.file, f.definition)
+		}
 		if !f.behaves(original) {
 			return Report{}, fmt.Errorf("fixture %s does not give its listed result on the unchanged schema", f.file)
 		}
@@ -66,6 +71,9 @@ func Run(repo string, progress io.Writer) (Report, error) {
 		return Report{}, err
 	}
 	changes := listChanges(files)
+	if len(changes) == 0 {
+		return Report{}, fmt.Errorf("found no rules to change in %s", repo)
+	}
 	report := Report{Fixtures: len(fixtures)}
 	for i, change := range changes {
 		outcome, err := try(repo, fixtures, i)

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"cuelang.org/go/cue"
 	"cuelang.org/go/cue/errors"
 
 	"github.com/rishitamimmithi/gemara-check/internal/bench"
@@ -49,6 +50,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runCoverage(args[1:], stdout, stderr)
 	case "bench":
 		return runBench(args[1:], stdout, stderr)
+	case "help", "-h", "--help":
+		fmt.Fprint(stdout, usage)
+		return exitOK
 	default:
 		fmt.Fprintf(stderr, "unknown command %q\n%s", args[0], usage)
 		return exitError
@@ -108,6 +112,8 @@ func runCoverage(args []string, stdout, stderr io.Writer) int {
 		return exitOK
 	}
 	if err := os.WriteFile(*output, []byte(report.Markdown()), 0o644); err != nil {
+		// Print the report instead, so a long run is not lost.
+		fmt.Fprint(stdout, report.Markdown())
 		return fail(stderr, err)
 	}
 	fmt.Fprintf(stdout, "%d changes: %d killed, %d invalid, %d survived\nreport written to %s\n",
@@ -134,13 +140,20 @@ func runBench(args []string, stdout, stderr io.Writer) int {
 		return fail(stderr, err)
 	}
 
-	fmt.Fprintf(stdout, "| Schema | Assessments | Fastest | Middle | Slowest |\n|---|---|---|---|---|\n")
-	for _, path := range []string{first, *compare} {
+	// Load both before timing, so a wrong path is reported right away.
+	paths := []string{first, *compare}
+	var schemas []cue.Value
+	for _, path := range paths {
 		value, err := schema.Load(path)
 		if err != nil {
 			return fail(stderr, err)
 		}
-		timings, err := bench.Measure(value, sizes)
+		schemas = append(schemas, value)
+	}
+
+	fmt.Fprintf(stdout, "| Schema | Assessments | Fastest | Middle | Slowest |\n|---|---|---|---|---|\n")
+	for i, path := range paths {
+		timings, err := bench.Measure(schemas[i], sizes)
 		if err != nil {
 			return fail(stderr, fmt.Errorf("%s: %w", path, err))
 		}
@@ -195,8 +208,12 @@ func indent(text string) string {
 	return "    " + strings.Join(lines, "\n    ") + "\n"
 }
 
-// fail prints why the command could not run.
+// fail prints why the command could not run. Asking for help is not a failure,
+// and the flag package has already printed the help text.
 func fail(stderr io.Writer, err error) int {
+	if errors.Is(err, flag.ErrHelp) {
+		return exitOK
+	}
 	fmt.Fprintf(stderr, "error: %v\n", err)
 	return exitError
 }

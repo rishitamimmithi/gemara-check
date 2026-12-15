@@ -44,7 +44,12 @@ func TestRunSampleRepo(t *testing.T) {
 		outcome, listed := want[name]
 		if !listed {
 			t.Errorf("unexpected change: %s", name)
-		} else if result.Outcome != outcome {
+			continue
+		}
+		if result.Kind == "drop-regex" && (result.File != "note.cue" || result.Line != 6) {
+			t.Errorf("drop-regex is at note.cue line 6, got %s line %d", result.File, result.Line)
+		}
+		if result.Outcome != outcome {
 			t.Errorf("%s: outcome %d, want %d (%v)", name, result.Outcome, outcome, result.Err)
 		}
 	}
@@ -56,6 +61,7 @@ func TestApplyChange(t *testing.T) {
 		{"optional", `#A: {x: int}`, `#A: {x?: int}`},
 		{"drop-hidden", `#A: {_x: 1}`, `#A: {_x: (1) | _}`},
 		{"drop-regex", `#A: =~"a"`, `#A: string`},
+		{"drop-regex", `#A: !~"a"`, `#A: string`},
 		{"drop-bound", `#A: <=3`, `#A: number`},
 		{"open-enum", `#A: "a" | "b" | "c"`, `#A: string`},
 		{"allow-empty", `#A: [int, ...int]`, `#A: [...int]`},
@@ -88,6 +94,60 @@ func TestApplyChange(t *testing.T) {
 		got := strings.ReplaceAll(shortText(file), " ", "")
 		if want := strings.ReplaceAll(shortText(want), " ", ""); got != want {
 			t.Errorf("%s: got %s, want %s", test.kind, got, want)
+		}
+	}
+}
+
+// These are not rules the tool knows how to loosen.
+func TestNotAChange(t *testing.T) {
+	for _, text := range []string{`#A: {x?: int}`, `#A: int | string`, `#A: [...int]`, `#A: >1`, `#A: {x!: int}`} {
+		file, err := parser.ParseFile("a.cue", "package a\n"+text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if changes := listChanges([]*ast.File{file}); len(changes) != 0 {
+			t.Errorf("%s: want no changes, got %+v", text, changes)
+		}
+	}
+}
+
+// A comment must not hide the rule or make an unused import look used.
+func TestCommentsAreIgnored(t *testing.T) {
+	text := "package a\nimport \"list\"\n#A: {\n\t// uses list.Max\n\tif true {y: list.Max([1])}\n}\n"
+	file, err := parser.ParseFile("a.cue", text, parser.ParseComments)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changes := listChanges([]*ast.File{file})
+	if want := "if true {y: list.Max([1])}"; changes[0].Text != want || changes[0].Line != 5 {
+		t.Errorf("got %q on line %d, want %q on line 5", changes[0].Text, changes[0].Line, want)
+	}
+	if _, err := applyChange([]*ast.File{file}, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got := shortText(file); strings.Contains(got, "import") {
+		t.Errorf("the unused import is still there: %s", got)
+	}
+}
+
+func TestBadFixtureListStopsRun(t *testing.T) {
+	const row = "fixtures:\n  - files: [test/test-data/good-note.yaml]\n"
+	tests := []struct{ list, want string }{
+		{"fixtures: []\n", "no fixtures listed"},
+		{row + "    definition: '#Note'\n    schema: {expect: maybe}\n", "unknown expect value"},
+		{row + "    definition: '#Note'\n    schema: {expect: invalid}\n", "needs a cue-error"},
+		{row + "    definition: '#Typo'\n    schema: {expect: ok}\n", "no #Typo definition"},
+	}
+	for _, test := range tests {
+		repo := t.TempDir()
+		if err := os.CopyFS(repo, os.DirFS(sampleRepo)); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(repo, manifest), []byte(test.list), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := Run(repo, io.Discard); err == nil || !strings.Contains(err.Error(), test.want) {
+			t.Errorf("want an error with %q, got: %v", test.want, err)
 		}
 	}
 }

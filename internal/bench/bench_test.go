@@ -3,6 +3,7 @@ package bench
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"cuelang.org/go/cue/cuecontext"
 
@@ -22,7 +23,8 @@ func TestMeasure(t *testing.T) {
 		t.Fatalf("want timings for sizes 1 and 3, got %+v", timings)
 	}
 	for _, timing := range timings {
-		if timing.Min <= 0 || timing.Min > timing.Median || timing.Median > timing.Max {
+		// A very short run can measure as 0 on Windows, so 0 is allowed.
+		if timing.Min > timing.Median || timing.Median > timing.Max || timing.Max == 0 {
 			t.Errorf("times are not in order: %+v", timing)
 		}
 	}
@@ -37,6 +39,13 @@ func TestMeasureStopsOnInvalidDocument(t *testing.T) {
 	empty := cuecontext.New().CompileString(`#Other: {}`)
 	if _, err := Measure(empty, []int{1}); err == nil || !strings.Contains(err.Error(), "#EvaluationLog") {
 		t.Errorf("want a missing definition error, got: %v", err)
+	}
+}
+
+func TestSummarize(t *testing.T) {
+	got := summarize(7, []time.Duration{50, 10, 40, 20, 30})
+	if want := (Timing{Size: 7, Min: 10, Median: 30, Max: 50}); got != want {
+		t.Errorf("got %+v, want %+v", got, want)
 	}
 }
 

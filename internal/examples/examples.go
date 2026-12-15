@@ -3,6 +3,7 @@
 package examples
 
 import (
+	"bytes"
 	"fmt"
 	"io/fs"
 	"os"
@@ -64,6 +65,9 @@ func checkFile(schema cue.Value, file string) error {
 	if err != nil {
 		return err
 	}
+	// Windows PowerShell can save a hidden mark at the start of a UTF-8 file.
+	// DetectType does not find the type after it, so remove it.
+	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 
 	artifactType, err := gemara.DetectType(data)
 	if err != nil {

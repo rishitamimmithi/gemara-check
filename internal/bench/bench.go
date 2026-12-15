@@ -46,12 +46,20 @@ func Measure(schema cue.Value, sizes []int) ([]Timing, error) {
 				return nil, fmt.Errorf("the test document with %d assessments is not valid: %w", size, err)
 			}
 		}
-		slices.Sort(durations)
-		timings = append(timings, Timing{
-			Size: size, Min: durations[0], Median: durations[Runs/2], Max: durations[Runs-1],
-		})
+		timings = append(timings, summarize(size, durations))
 	}
 	return timings, nil
+}
+
+// summarize picks the fastest, middle and slowest duration.
+func summarize(size int, durations []time.Duration) Timing {
+	slices.Sort(durations)
+	return Timing{
+		Size:   size,
+		Min:    durations[0],
+		Median: durations[len(durations)/2],
+		Max:    durations[len(durations)-1],
+	}
 }
 
 // evaluationLog returns a valid EvaluationLog with one evaluation that has the

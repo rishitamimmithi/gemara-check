@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"cuelang.org/go/cue"
+	"cuelang.org/go/cue/cuecontext"
 	"cuelang.org/go/cue/errors"
 	"cuelang.org/go/encoding/yaml"
 
@@ -88,10 +89,13 @@ func TestRepeatedKeyFailsSchema(t *testing.T) {
 
 func TestTypeProblemsFail(t *testing.T) {
 	folder := t.TempDir()
+	if err := os.Mkdir(filepath.Join(folder, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	files := map[string]string{
-		"missing.yaml": "title: No metadata here\n",
-		"unknown.yml":  "metadata:\n  type: ShoppingList\n",
-		"ignored.txt":  "not YAML\n",
+		"missing.yaml":    "title: No metadata here\n",
+		"sub/unknown.yml": "metadata:\n  type: ShoppingList\n",
+		"ignored.txt":     "not YAML\n",
 	}
 	for name, text := range files {
 		if err := os.WriteFile(filepath.Join(folder, name), []byte(text), 0o644); err != nil {
@@ -103,10 +107,33 @@ func TestTypeProblemsFail(t *testing.T) {
 	if len(results) != 2 {
 		t.Errorf("checked %d files, want only the 2 YAML files", len(results))
 	}
-	for file, err := range results {
-		if err == nil {
-			t.Errorf("%s should fail", file)
+	for file, want := range map[string]string{"missing.yaml": "metadata.type is missing", "unknown.yml": "ShoppingList"} {
+		if err := results[file]; err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("%s: want an error with %q, got: %v", file, want, err)
 		}
+	}
+}
+
+func TestMissingDefinitionFails(t *testing.T) {
+	other := cuecontext.New().CompileString("#Other: {}")
+	err := checkFile(other, filepath.Join(testdata, "good", "policy.yaml"))
+	if err == nil || !strings.Contains(err.Error(), "no #Policy definition") {
+		t.Errorf("want a missing definition error, got: %v", err)
+	}
+}
+
+// Windows PowerShell 5.1 adds these three bytes when it saves UTF-8 text.
+func TestByteOrderMarkPasses(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(testdata, "good", "policy.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(t.TempDir(), "policy.yaml")
+	if err := os.WriteFile(file, append([]byte("\xef\xbb\xbf"), data...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkFile(loadSchema(t), file); err != nil {
+		t.Errorf("should pass, got: %v", err)
 	}
 }
 

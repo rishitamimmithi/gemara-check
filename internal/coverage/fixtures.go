@@ -56,6 +56,9 @@ func readFixtures(repo string) ([]fixture, error) {
 		if row.Schema.Expect != "ok" && row.Schema.Expect != "invalid" {
 			return nil, fmt.Errorf("fixture %s: unknown expect value %q", row.Files[0], row.Schema.Expect)
 		}
+		if row.Schema.Expect == "invalid" && row.Schema.CueError == "" {
+			return nil, fmt.Errorf("fixture %s: an invalid fixture needs a cue-error", row.Files[0])
+		}
 		data, err := os.ReadFile(filepath.Join(repo, row.Files[0]))
 		if err != nil {
 			return nil, fmt.Errorf("read fixture: %w", err)

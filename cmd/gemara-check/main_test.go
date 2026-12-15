@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 const (
@@ -32,6 +33,12 @@ func TestCommands(t *testing.T) {
 		{"bench", []string{"bench", testSchema, "--compare", testSchema, "--sizes", "1, 2"}, exitOK, "| " + testSchema + " | 2 | "},
 		{"bench without compare", []string{"bench", testSchema}, exitError, "--compare is required"},
 		{"bench bad size", []string{"bench", testSchema, "--compare", testSchema, "--sizes", "1,big"}, exitError, `"big" is not a whole number`},
+		{"bench size zero", []string{"bench", testSchema, "--compare", testSchema, "--sizes", "0"}, exitError, `"0" is not a whole number`},
+		{"bench uses second schema", []string{"bench", testSchema, "--compare", testdata + "coverage-repo", "--sizes", "1"}, exitError, "coverage-repo: the schema has no #EvaluationLog"},
+		{"bench missing second schema", []string{"bench", testSchema, "--compare", "nowhere"}, exitError, "load schema from nowhere"},
+		{"report file cannot be written", []string{"coverage", testdata + "coverage-repo", "--output", "nowhere/report.md"}, exitError, "| Total | 11 | 3 | 1 | 7 |"},
+		{"help", []string{"--help"}, exitOK, "Usage:"},
+		{"command help", []string{"examples", "--help"}, exitOK, "-schema"},
 		{"no command", nil, exitError, "Usage:"},
 		{"unknown command", []string{"dance"}, exitError, `unknown command "dance"`},
 	}
@@ -46,6 +53,12 @@ func TestCommands(t *testing.T) {
 				t.Errorf("output does not contain %q:\n%s", test.want, output.String())
 			}
 		})
+	}
+}
+
+func TestMilliseconds(t *testing.T) {
+	if got := ms(1500 * time.Microsecond); got != "1.5 ms" {
+		t.Errorf("got %q, want %q", got, "1.5 ms")
 	}
 }
 
