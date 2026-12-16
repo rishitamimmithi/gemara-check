@@ -5,7 +5,8 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 - My code is under the MIT license. `testdata/schema-v1.6.0` is copied unchanged from gemaraproj/gemara v1.6.0 and
   stays under Apache-2.0.
 - **The site is not published.** It only opens from the `site/` folder.
-- The work up to commit 2dbbda8 is pushed. The commits after it are not.
+- The work up to commit 636b923 is pushed. The CI workflows and the GitHub Action after it are not, so they
+  have never run on GitHub.
 
 ## Done
 
@@ -19,6 +20,7 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 | 6. `drift` command | Works and is tested. Shows which files change from pass to fail between two schema versions. It does not show that either version is right |
 | 7. `scaling` command | Works and is tested. Shows how much longer a document of twice the size takes. It does not show which rule is slow |
 | 8. Site | Done. Plain HTML and CSS in `site/`, open `site\index.html`. A test fails if a command block, an output block or a number on the site is missing from the notes |
+| 9. GitHub Action | Written, not yet run on GitHub. `action.yml` runs `examples`, `drift` or `scaling` and passes the exit code on. `test.yml` runs `go vet` and `go test` on Linux and Windows. `action-selftest.yml` runs the Action on `testdata`. `docs/example-website-drift.yml` is an example for the website and does not run here |
 
 Main results:
 
@@ -68,7 +70,13 @@ optional.
   choose values first.
 - **Most of the 332 surviving changes are not triaged.** `TRIAGE.md` looks at a sample of 20, and only 5 of
   those are checked by the author. The other 15 are guesses.
-- **The GitHub Action is not started.** It is a later milestone.
+- **The CI workflows and the Action have not run on GitHub.** They run after a push. Before that, the Action's
+  shell steps were only run on a Windows laptop, the workflows were only checked to be valid YAML, and
+  `go test` passed with Go 1.26.0 there. None of this is reproduced by the author yet.
+- **The Action does not do everything.** It runs only `examples`, `drift` and `scaling`, does not fetch a schema,
+  does not comment on pull requests, has no release tag, and is not tried on macOS. `scaling` on shared CI
+  machines can pass one run and fail the next when a ratio is near the threshold.
+- **The website example is not tried in the website repo.** It is in `docs/` only.
 
 ## Check my work
 
