@@ -149,6 +149,46 @@ What it does not prove:
 - At small sizes a ratio means little, because a few milliseconds cannot be timed well.
 - Only validation is timed. In a whole command run, program startup dominates at small sizes.
 
+## Use it in CI
+
+`action.yml` makes this repo a GitHub Action. It installs Go, builds `gemara-check` from the
+Action's own files at the ref you use, and runs one command. The exit code is passed on, so a `FAIL`, a
+`REGRESSED` file or a ratio above the threshold fails the job.
+
+The Action does not download a schema. Check out gemara yourself, at the version you want:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: actions/checkout@v4
+    with:
+      repository: gemaraproj/gemara
+      ref: v1.6.0
+      path: gemara
+  - uses: rishitamimmithi/gemara-check@main  # better: a full commit SHA
+    with:
+      command: examples
+      path: examples
+      schema: gemara
+```
+
+| Input | Used by | Meaning |
+|---|---|---|
+| `command` | all | `examples`, `drift` or `scaling` |
+| `path` | all | `examples` and `drift`: the folder of YAML files. `scaling`: the schema folder |
+| `schema` | `examples` | the schema folder |
+| `from`, `to` | `drift` | the older and the newer schema folder |
+| `small`, `large`, `threshold` | `scaling` | the same as the flags. Left out, the command's defaults are used |
+
+An input the command does not use is ignored with a warning. The output `exit-code` is `0`, `1` or `2`, as
+in the table below.
+
+`docs/example-website-drift.yml` shows how the Gemara website could run `drift` on `how-to/` against
+v1.6.0 and gemara main on every pull request. It is only an example and does not run in this repo.
+
+This repo runs two workflows on every push and pull request: `test.yml` runs `go vet` and `go test` on
+Linux and Windows, and `action-selftest.yml` runs the Action on `testdata` and checks the exit codes.
+
 ## Exit codes
 
 Read the exit code in PowerShell with `$LASTEXITCODE`.
@@ -179,7 +219,14 @@ go test ./...
   notice is counted as survived.
 - `coverage` needs `fixtures.yaml`, which gemara v1.6.0 does not have.
 - `bench` tests only one document shape, and only EvaluationLogs that are valid on both versions.
-- There is no GitHub Action yet.
+- The Action runs only `examples`, `drift` and `scaling`, not `coverage` or `bench`.
+- The Action does not fetch a schema, comment on pull requests or mark lines in files. The result is in the
+  job log.
+- The Action builds the tool from source on every run, which adds the time to install Go and build.
+- There are no release tags yet, so use the Action at a commit SHA or `@main`.
+- `scaling` in CI runs on shared machines, so its times change more than on a laptop. A ratio near the
+  threshold can fail one run and pass the next.
+- The self-test runs the Action on Linux and Windows runners only. macOS is not tried.
 
 ## License
 
