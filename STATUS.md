@@ -54,6 +54,10 @@ Main results:
 - The EvaluationLog times in section 6 of `FINDINGS.md`, a single run: main was slower at every size, and from 100
   to 200 assessments main grew 7.2 times and v1.6.0 2.1 times.
 - `go test` passes in all 7 packages.
+- Triage of 20 surviving changes from the coverage run on main: 5 of the 20 are checked with the blocks in
+  "Check it yourself" in `TRIAGE.md`. 4 are missing tests (cases 2, 16, 17 and 18: FAIL unchanged, PASS
+  changed). 1 makes no difference (case 12: FAIL on both, because the rule is repeated at mappingdocument.cue
+  lines 49 and 83). The other 15 are not yet checked.
 
 Everything else is not yet reproduced by the author. That includes the run of my old coverage program, which is
 optional.
@@ -62,7 +66,8 @@ optional.
 
 - **The templates in the other gemara-ai skills were not checked.** They have placeholders, so someone has to
   choose values first.
-- **The 332 surviving changes are not triaged.** It was not part of this work.
+- **Most of the 332 surviving changes are not triaged.** `TRIAGE.md` looks at a sample of 20, and only 5 of
+  those are checked by the author. The other 15 are guesses.
 - **The GitHub Action is not started.** It is a later milestone.
 
 ## Check my work

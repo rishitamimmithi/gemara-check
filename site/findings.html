@@ -36,8 +36,8 @@
     <p><strong>Result:</strong> yes, exactly.</p>
 <pre><code>534 changes: 172 killed, 30 invalid, 332 survived</code></pre>
     <p>The 332 survived is an <strong>upper bound</strong>, because <code>coverage</code> ignores
-    <code>cue-excludes</code>. The surviving changes are not triaged: I do not know how many are missing tests.
-    Some may make no difference at all.</p>
+    <code>cue-excludes</code>. Only a sample of 20 surviving changes has been triaged (see the Triage card
+    below). For the rest I do not know how many are missing tests. Some may make no difference at all.</p>
     <h3>More detail</h3>
     <p><span class="badge yes">Reproduced by the author</span></p>
     <p>The breakdown by kind of change:</p>
@@ -58,6 +58,18 @@
     30 invalid changes. The old program and the new command share the same logic, so this shows the move was
     correct. It does not check the method itself.</p>
     <p><a href="how-to-check.html#coverage">How to check this</a></p>
+  </article>
+
+  <article class="card" id="triage">
+    <h2>Triage</h2>
+    <p><span class="badge yes">Checked by the author</span> 5 of 20</p>
+    <p><span class="badge no">Not yet checked</span> 15 of 20</p>
+    <p><strong>Question:</strong> of a sample of 20 surviving changes, which are missing tests and which make no
+    difference to what the schema accepts?</p>
+    <p><strong>Result:</strong> 5 of the 20 were checked by the author: 4 are missing tests and 1 makes no
+    difference, because the same rule is written twice in <code>mappingdocument.cue</code>. The other 15 are
+    not yet checked. They are guesses, not findings.</p>
+    <p>The sample, each guess and the commands for the 5 checked cases are in <code>TRIAGE.md</code>.</p>
   </article>
 
   <article class="card" id="gemara-examples">

@@ -5,8 +5,9 @@ This is a sample of 20 of the 332 changes that survived in `report.md`, the cove
 test, or a change that makes no difference to what the schema accepts. This file tries to tell the two apart
 for a spread of cases. It is not a full triage.
 
-Every guess below is marked **Not yet checked by the author**. None of it is a finding until I reproduce it
-myself (see the rules in `FINDINGS.md`).
+I ran 5 of the 20 myself with the blocks in "Check it yourself" (cases 2, 12, 16, 17 and 18), and they are
+marked **Checked by the author**. The other 15 are marked **Not yet checked by the author**. None of those 15 is a
+finding until I reproduce it myself (see the rules in `FINDINGS.md`).
 
 ## How the sample was picked
 
@@ -41,30 +42,31 @@ Most examples are a small change to one of the base documents in the appendix. E
 
 ## Summary
 
-| # | File:line | Kind | Guess (not yet checked by the author) |
-|---|---|---|---|
-| 1 | policy.cue:16 | optional | makes no difference |
-| 2 | controlcatalog.cue:45 | optional | missing test |
-| 3 | controlcatalog.cue:14 | optional | makes no difference |
-| 4 | controlcatalog.cue:96 | drop-rule | missing test |
-| 5 | evaluationlog.cue:91 | optional | missing test |
-| 6 | entities.cue:20 | optional | missing test |
-| 7 | entities.cue:73 | drop-regex | missing test |
-| 8 | metadata.cue:36 | optional | missing test |
-| 9 | enforcementlog.cue:21 | optional | makes no difference |
-| 10 | auditlog.cue:29 | allow-empty | missing test |
-| 11 | guidancecatalog.cue:97 | allow-empty | missing test |
-| 12 | mappingdocument.cue:49 | allow-empty | makes no difference |
-| 13 | policy.cue:95 | allow-empty | missing test |
-| 14 | collections.cue:31 | drop-rule | missing test |
-| 15 | policy.cue:32 | drop-rule | missing test |
-| 16 | auditlog.cue:109 | drop-hidden | missing test |
-| 17 | riskcatalog.cue:57 | drop-hidden | missing test |
-| 18 | auditlog.cue:128 | open-enum | missing test |
-| 19 | mappingdocument.cue:95 | open-enum | missing test |
-| 20 | policy.cue:277 | open-enum | missing test |
+| # | File:line | Kind | Guess | Checked by the author |
+|---|---|---|---|---|
+| 1 | policy.cue:16 | optional | makes no difference | not yet |
+| 2 | controlcatalog.cue:45 | optional | missing test | yes |
+| 3 | controlcatalog.cue:14 | optional | makes no difference | not yet |
+| 4 | controlcatalog.cue:96 | drop-rule | missing test | not yet |
+| 5 | evaluationlog.cue:91 | optional | missing test | not yet |
+| 6 | entities.cue:20 | optional | missing test | not yet |
+| 7 | entities.cue:73 | drop-regex | missing test | not yet |
+| 8 | metadata.cue:36 | optional | missing test | not yet |
+| 9 | enforcementlog.cue:21 | optional | makes no difference | not yet |
+| 10 | auditlog.cue:29 | allow-empty | missing test | not yet |
+| 11 | guidancecatalog.cue:97 | allow-empty | missing test | not yet |
+| 12 | mappingdocument.cue:49 | allow-empty | makes no difference | yes |
+| 13 | policy.cue:95 | allow-empty | missing test | not yet |
+| 14 | collections.cue:31 | drop-rule | missing test | not yet |
+| 15 | policy.cue:32 | drop-rule | missing test | not yet |
+| 16 | auditlog.cue:109 | drop-hidden | missing test | yes |
+| 17 | riskcatalog.cue:57 | drop-hidden | missing test | yes |
+| 18 | auditlog.cue:128 | open-enum | missing test | yes |
+| 19 | mappingdocument.cue:95 | open-enum | missing test | not yet |
+| 20 | policy.cue:277 | open-enum | missing test | not yet |
 
-16 look like missing tests and 4 look like they make no difference. None of the 20 is "covered by excludes".
+16 look like missing tests and 4 look like they make no difference. Of the 5 I checked, 4 are missing tests
+(2, 16, 17, 18) and 1 makes no difference (12). None of the 20 is "covered by excludes".
 `coverage` does not read `cue-excludes`, so a change that only an excludes line would notice shows up as
 survived. `fixtures.yaml` has 7 `cue-excludes` entries, all about error messages for evidence and mapping
 references (`invalid right-hand value`, `invalid left-hand value`,
@@ -121,7 +123,8 @@ Quick run: FAIL on `879a71c` (`controls.0.title: incomplete value string`), PASS
 Fixtures: none for a control without a title. There are matching fixtures for guidelines
 (`guideline missing required title`) and risks (`risk missing required title`). cue-excludes: no.
 
-Guess: **missing test**. Not yet checked by the author.
+Guess: **missing test**. **Checked by the author** (case3 in "Check it yourself"): FAIL unchanged, PASS
+changed.
 
 ### 3. controlcatalog.cue:14, optional
 
@@ -332,7 +335,8 @@ still forbids an empty list.
 Fixtures: `mapping missing targets for non-no-match relationship` leaves `targets` out, which the change does
 not affect. cue-excludes: no.
 
-Guess: **makes no difference**. Not yet checked by the author.
+Guess: **makes no difference**. **Checked by the author** (case5 in "Check it yourself"): FAIL on both. The
+rule is written twice, at mappingdocument.cue lines 49 and 83, so loosening one copy changes nothing.
 
 ### 13. policy.cue:95, allow-empty
 
@@ -411,7 +415,8 @@ Side note: that fixture (`bad-audit-log-unknown-role.yaml`) also leaves out `ent
 `results.0."criteria-reference".entries.0."reference-id": incomplete value string`. So it breaks two rules.
 The header of `fixtures.yaml` says a few older fixtures do this. One quick run, not reproduced.
 
-Guess: **missing test**. Not yet checked by the author.
+Guess: **missing test**. **Checked by the author** (case1 in "Check it yourself"): FAIL unchanged, PASS changed.
+The run with the role fixed is still only the quick run.
 
 ### 17. riskcatalog.cue:57, drop-hidden
 
@@ -432,7 +437,8 @@ the accountable slot is tested. 24 of the 28 drop-rule and drop-hidden survivors
 on the responsible, consulted or informed slots. A 25th, policy.cue:36 (the accountable role check), survives
 even though its fixture exists. My guess, not run: the unknown role also fails the "accountable role must have
 an assignment" check on the next line, which gives the same `list.Contains("unknown-role")` text, so the
-fixture still matches. Not yet checked by the author.
+fixture still matches. **Checked by the author** for case 17 itself (case2 in "Check it yourself"): FAIL
+unchanged, PASS changed. The policy.cue:36 guess is not checked.
 
 ### 18. auditlog.cue:128, open-enum
 
@@ -447,7 +453,8 @@ change.
 
 Fixtures: none. cue-excludes: no.
 
-Guess: **missing test**. Not yet checked by the author.
+Guess: **missing test**. **Checked by the author** (case4 in "Check it yourself"): FAIL unchanged, PASS
+changed.
 
 ### 19. mappingdocument.cue:95, open-enum
 
@@ -749,13 +756,16 @@ capabilities:
 
 Five of the cases above, as PowerShell blocks. Each one can be pasted into the same window on its own.
 
-| Block | Case | File:line | Kind | Guess |
-|---|---|---|---|---|
-| case1 | 16 | auditlog.cue:109 | drop-hidden, role check on `responsible` | missing test |
-| case2 | 17 | riskcatalog.cue:57 | drop-hidden, role check on `consulted` | missing test |
-| case3 | 2 | controlcatalog.cue:45 | optional | missing test |
-| case4 | 18 | auditlog.cue:128 | open-enum | missing test |
-| case5 | 12 | mappingdocument.cue:49 | allow-empty | makes no difference |
+| Block | Case | File:line | Kind | Guess | My run |
+|---|---|---|---|---|---|
+| case1 | 16 | auditlog.cue:109 | drop-hidden, role check on `responsible` | missing test | FAIL unchanged, PASS changed |
+| case2 | 17 | riskcatalog.cue:57 | drop-hidden, role check on `consulted` | missing test | FAIL unchanged, PASS changed |
+| case3 | 2 | controlcatalog.cue:45 | optional | missing test | FAIL unchanged, PASS changed |
+| case4 | 18 | auditlog.cue:128 | open-enum | missing test | FAIL unchanged, PASS changed |
+| case5 | 12 | mappingdocument.cue:49 | allow-empty | makes no difference | FAIL on both |
+
+I ran all 5 blocks and every result matched the guess, so these 5 are **Checked by the author**: 4 missing
+tests and 1 that makes no difference.
 
 Each block does the same steps:
 
@@ -848,6 +858,8 @@ Pop-Location
 ```
 
 In the quick run, the unchanged copy printed an error containing `does not satisfy list.Contains("no-such-role")`.
+
+My run: FAIL unchanged, PASS changed. Checked by the author.
 
 ### case2: riskcatalog.cue:57, unknown role in a risk's `owner.consulted` (case 17)
 
@@ -961,6 +973,8 @@ Pop-Location
 
 In the quick run, the unchanged copy printed an error containing `does not satisfy list.Contains("no-such-role")`.
 
+My run: FAIL unchanged, PASS changed. Checked by the author.
+
 ### case3: controlcatalog.cue:45, control with no title (case 2, optional)
 
 ```powershell
@@ -1022,6 +1036,8 @@ Pop-Location
 ```
 
 In the quick run, the unchanged copy printed `controls.0.title: incomplete value string`.
+
+My run: FAIL unchanged, PASS changed. Checked by the author.
 
 ### case4: auditlog.cue:128, audit result with an unknown type (case 18, open-enum)
 
@@ -1099,6 +1115,8 @@ Pop-Location
 
 In the quick run, the unchanged copy printed `results.0.type: conflicting values "Finding" and "Excellent"`.
 
+My run: FAIL unchanged, PASS changed. Checked by the author.
+
 ### case5: mappingdocument.cue:49, empty targets list (case 12, makes no difference)
 
 Here both runs should fail. Line 83 (`targets?: [#MappingTarget, ...#MappingTarget]`) still forbids an empty
@@ -1165,3 +1183,6 @@ Pop-Location
 ```
 
 In the quick run, both copies printed `mappings.0.targets: incompatible list lengths`.
+
+My run: FAIL on both. Checked by the author. The rule is repeated at mappingdocument.cue lines 49 and
+83, so the change makes no difference.
