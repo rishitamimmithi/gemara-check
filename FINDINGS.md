@@ -6,18 +6,19 @@ Every command below is for Windows PowerShell, run from `C:\Users\rishi\gemara-c
 The last two columns mean different things:
 
 - "Same in a second run": the command was run twice on this laptop, and whether the output was the same.
-- "Reproduced by the author": I ran the command again myself and got the result. Everything else is not yet
-  reproduced by the author. Nobody else has checked any of it.
+- "Reproduced by the author": I ran the command again myself and got the result. "Spot-checked by the author": I
+  ran some of the cases again, not all. Everything else is not yet reproduced by the author. Nobody else has
+  checked any of it.
 
 | # | Question | Result | Same in a second run | Reproduced by the author |
 |---|---|---|---|---|
-| 1 | Does `coverage` match my known numbers on gemara main? | Yes, exactly | Yes | Yes, the totals |
-| 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes | Not yet |
-| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Yes for policy and risk catalog. Not yet for the rest |
-| 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Not yet |
-| 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes on v1.6.0. Not yet on main |
+| 1 | Does `coverage` match my known numbers on gemara main? | Yes, exactly | Yes | Yes, the totals and the breakdown |
+| 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes | Yes |
+| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Yes. The second check with `cue` is spot-checked, 4 of 30 cases |
+| 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Yes |
+| 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes, on v1.6.0 and on main |
 | 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Not yet |
-| 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix. Not yet for the other tables |
+| 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix, and for the earlier runs. Not yet for the runs with the guard |
 
 Checks of the tool on its own sample files. The commands are in `STATUS.md`:
 
@@ -27,8 +28,8 @@ Checks of the tool on its own sample files. The commands are in `STATUS.md`:
 | `drift` on `testdata\drift` | One each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1 | Yes |
 | `scaling` on v1.6.0 with the default sizes, 250 and 500 | All 3 ratios under 3, exit code 0 | Yes |
 | `go test ./...` | `ok` for all 7 packages | Yes |
-| `examples` on `testdata\good` and `testdata\bad` | 2 `PASS` and exit code 0, then 1 `FAIL` and exit code 1 | Not yet |
-| `bench` on v1.6.0 against itself | 4 rows | Not yet |
+| `examples` on `testdata\good` and `testdata\bad` | 2 `PASS` and exit code 0, then 1 `FAIL` and exit code 1 | Yes |
+| `bench` on v1.6.0 against itself | 4 rows | Yes |
 
 ## Setup
 
@@ -64,6 +65,9 @@ In raw errors, I shortened the temporary folder to `$T`.
 534 changes: 172 killed, 30 invalid, 332 survived
 ```
 
+Reproduced by the author: the totals and the breakdown by kind of change below. Not yet reproduced by the author:
+the run of my old program.
+
 This matches my known result. Two runs of the final version gave identical reports. My old program, run again on the same files,
 gave the same totals, the same 332 surviving changes and the same 30 invalid changes.
 
@@ -91,10 +95,12 @@ changes are not triaged. I do not know how many are missing tests.
 
 Both files pass on both versions.
 
+Reproduced by the author.
+
 ## 3. Website guides and tutorials
 
-Reproduced by the author: `policy-example.yaml` and `risk-catalog-example.yaml` pass on v1.6.0 and fail on main. I
-checked both by hand with `cue vet`. The rest of this section is not yet reproduced by the author.
+Reproduced by the author, except the second check with `cue` at the end, which is spot-checked. I first checked
+`policy-example.yaml` and `risk-catalog-example.yaml` by hand with `cue vet`, then ran all the commands below again.
 
 The Risk Catalog guide is filed as gemaraproj/website issue #101. Website issue #94 already notes the Policy half.
 
@@ -209,6 +215,12 @@ itself. For example, from the folder `$T\gemara-main`:
 cue vet -c -d '#Policy' . "$T\website\how-to\policy\policy-example.yaml"
 ```
 
+Spot-checked by the author: 4 of 30 cases, pass or fail agreed in all 4.
+
+In one of them, `risk-catalog-example.yaml` on main, `cue` reported 2 errors, for `owner.accountable.0` and
+`owner.responsible.0`. `gemara-check` reported only one of them, the `owner.responsible.0` error shown above. This is
+an example of how `examples` can hide errors.
+
 ## 4. gemara-ai skills
 
 ```powershell
@@ -218,6 +230,8 @@ cue vet -c -d '#Policy' . "$T\website\how-to\policy\policy-example.yaml"
 ```
 error: no YAML files found in $T\gemara-ai\skills
 ```
+
+Reproduced by the author.
 
 The skills have YAML only as templates inside Markdown, with placeholders such as `{from user}`. A template
 cannot be checked until someone fills it in. I only did that for the three templates in #28, see below. So I
@@ -229,6 +243,8 @@ do not know if the templates in the other skills are right.
 .\gemara-check.exe examples .\testdata\issue-28 --schema .\testdata\schema-v1.6.0
 .\gemara-check.exe examples .\testdata\issue-28-fixed --schema .\testdata\schema-v1.6.0
 ```
+
+Reproduced by the author, on v1.6.0 and on main.
 
 All unfixed documents fail, all fixed ones pass. First line of each error:
 
@@ -391,7 +407,7 @@ short, and short times move a lot. The two EvaluationLog shapes stayed slow, bec
 
 ### Earlier runs
 
-Not yet reproduced by the author. These were done before the third shape was added, so the command now prints one
+Reproduced by the author. These were done before the third shape was added, so the command now prints one
 more row:
 
 ```powershell
@@ -419,6 +435,16 @@ v1.6.0, one run:
 |---|---|---|---|
 | EvaluationLog with evidence | 73.8 ms | 106.8 ms | 1.45 |
 | AuditLog with evidence | 44.6 ms | 92.0 ms | 2.06 |
+
+My own run, with all three rows. Only the ratios are noted:
+
+| Shape | main | v1.6.0 |
+|---|---|---|
+| EvaluationLog with evidence | 5.48 | 1.68 |
+| AuditLog with evidence | 6.67 | 1.83 |
+| EvaluationLog with one long evidence list | 3.80 | 1.75 |
+
+As before, every ratio was above 3 on main and under 3 on v1.6.0.
 
 These tables alone do not show which rule takes the time. The `EvaluationLog` ratio moved a lot between runs, so
 its exact value means little.

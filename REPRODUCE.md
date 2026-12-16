@@ -5,23 +5,23 @@ first. The commands and expected results are copied from those notes, except whe
 
 When one gives the expected result, change its mark in `FINDINGS.md`, `STATUS.md` and `site/`.
 
-| # | Result | Rough time |
-|---|---|---|
-| 1 | Good and bad sample files | 5 seconds |
-| 2 | Quick `bench` run | 2 seconds |
-| 3 | gemara examples | 1 second |
-| 4 | Website YAML files | 1 second |
-| 5 | Website tutorials folder | 1 second |
-| 6 | YAML inside the website pages | 1 second |
-| 7 | Website files with `drift` | 1 second |
-| 8 | Website files with the `cue` tool | 1 second per file |
-| 9 | gemara-ai skills | 1 second |
-| 10 | Fixed #28 documents on main | 1 second |
-| 11 | Coverage breakdown by kind of change | 1 second if `report.md` is there, else 3 to 4 minutes |
-| 12 | `scaling` on main and v1.6.0 | 30 seconds |
-| 13 | `scaling` with the AuditLog guard | 2 minutes, or 2.5 with the repeat |
-| 14 | Old coverage program gives the same totals | 3 to 4 minutes |
-| 15 | EvaluationLog times | 4 to 5 minutes for all 3 runs |
+| # | Result | Rough time | Status |
+|---|---|---|---|
+| 1 | Good and bad sample files | 5 seconds | Reproduced |
+| 2 | Quick `bench` run | 2 seconds | Reproduced |
+| 3 | gemara examples | 1 second | Reproduced |
+| 4 | Website YAML files | 1 second | Reproduced |
+| 5 | Website tutorials folder | 1 second | Reproduced |
+| 6 | YAML inside the website pages | 1 second | Reproduced |
+| 7 | Website files with `drift` | 1 second | Reproduced |
+| 8 | Website files with the `cue` tool | 1 second per file | Spot-checked, 4 of 30 |
+| 9 | gemara-ai skills | 1 second | Reproduced |
+| 10 | Fixed #28 documents on main | 1 second | Reproduced |
+| 11 | Coverage breakdown by kind of change | 1 second if `report.md` is there, else 3 to 4 minutes | Reproduced |
+| 12 | `scaling` on main and v1.6.0 | 30 seconds | Reproduced |
+| 13 | `scaling` with the AuditLog guard | 2 minutes, or 2.5 with the repeat | Not yet |
+| 14 | Old coverage program gives the same totals | 3 to 4 minutes | Not yet |
+| 15 | EvaluationLog times | 4 to 5 minutes for all 3 runs | Not yet |
 
 ## Before you start
 
@@ -90,7 +90,7 @@ I already reproduced the policy and risk catalog rows with `cue vet`. The other 
 ```
 
 | File in `how-to` | v1.6.0 | main |
-|---|---|---|
+|---|---|---|---|
 | `control-catalog\control-catalog.yaml` | PASS | PASS |
 | `guidance-catalog\guidance-example.yaml` | PASS | PASS |
 | `mapping-document\mapping-document.yaml` | PASS | PASS |
@@ -218,7 +218,7 @@ Get-Content report.md | ForEach-Object {
 ```
 
 | Kind of change | Survived | Invalid |
-|---|---|---|
+|---|---|---|---|
 | optional | 206 | 0 |
 | allow-empty | 88 | 0 |
 | drop-rule | 18 | 30 |

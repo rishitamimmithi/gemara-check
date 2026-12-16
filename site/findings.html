@@ -39,7 +39,7 @@
     <code>cue-excludes</code>. The surviving changes are not triaged: I do not know how many are missing tests.
     Some may make no difference at all.</p>
     <h3>More detail</h3>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p>The breakdown by kind of change:</p>
     <div class="table-wrap">
       <table>
@@ -52,6 +52,8 @@
         <tr><td>drop-regex</td><td>1</td><td>0</td></tr>
       </table>
     </div>
+    <h3>The old program</h3>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p>My old program, run on the same files, gave the same totals, the same 332 surviving changes and the same
     30 invalid changes. The old program and the new command share the same logic, so this shows the move was
     correct. It does not check the method itself.</p>
@@ -60,7 +62,7 @@
 
   <article class="card" id="gemara-examples">
     <h2>2. gemara examples</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Question:</strong> do the gemara examples validate?</p>
     <p><strong>Result:</strong> yes. Both files pass on v1.6.0 and on main.</p>
     <p><a href="how-to-check.html#gemara-examples">How to check this</a></p>
@@ -77,8 +79,8 @@
     <a href="https://github.com/gemaraproj/website/issues/94">Website issue #94</a> already notes the Policy half.</p>
 
     <h3 id="website-rest">All the website files</h3>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
-    <p>The rest of this card comes from runs of <code>gemara-check</code>. The real files say
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p>Most of the rest of this card comes from runs of <code>gemara-check</code>. The real files say
     <code>gemara-version: "1.6.0"</code>, and they all pass on that version.</p>
     <div class="table-wrap">
       <table>
@@ -120,10 +122,15 @@
     On main 6 pass, and <code>policy.yaml</code> and <code>risk-catalog.yaml</code> fail with the same errors as
     above. The other YAML blocks in the pages are parts of documents, so I did not check them.</p>
 
-    <h3>Second check</h3>
+    <h3 id="website-cue">Second check</h3>
+    <p><span class="badge partial">Spot-checked by the author</span></p>
     <p>I also ran the normal <code>cue</code> tool (v0.15.4) on the 7 real files and the 8 copied documents, on
     both versions. It agreed on pass or fail in all 30 cases. Both use the same CUE code, so this checks my tool
     and not CUE itself.</p>
+    <p>I ran 4 of the 30 cases again, and pass or fail agreed in all 4. In one of them,
+    <code>risk-catalog-example.yaml</code> on main, <code>cue</code> reported 2 errors, for
+    <code>owner.accountable.0</code> and <code>owner.responsible.0</code>. <code>gemara-check</code> reported only
+    the <code>owner.responsible.0</code> one. This is an example of how <code>examples</code> can hide errors.</p>
     <p>The <code>drift</code> command shows the same on both versions in one run: the policy and risk catalog
     examples are <code>REGRESSED</code>, the other 5 real files are <code>SAME-PASS</code> and the 7
     <code>.old-url.yaml</code> files are <code>SAME-FAIL</code>.</p>
@@ -132,7 +139,7 @@
 
   <article class="card" id="skills">
     <h2>4. gemara-ai skills</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Question:</strong> do the gemara-ai skills validate?</p>
     <p><strong>Result:</strong> not answered, because they have no whole documents.</p>
 <pre><code>error: no YAML files found in $T\gemara-ai\skills</code></pre>
@@ -163,7 +170,7 @@
 
   <article class="card" id="issue-28-main">
     <h2>5. Fixed #28 documents, on main</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Result:</strong> on main, the fixed documents fail too, with:</p>
 <pre><code>#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}</code></pre>
     <p>With the <code>drift</code> command, all 3 files are <code>REGRESSED</code>.</p>
@@ -282,7 +289,9 @@ python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
     <p>The AuditLog was much faster with the guard at every size. One guarded ratio was still above 3, but its times
     were short, and short times move a lot. The EvaluationLog shapes stayed slow, because this copy changes only
     <code>auditlog.cue</code>. I did not run the AuditLog on main with 200 results here.</p>
-    <p>Earlier runs, from before the guard was tried:</p>
+    <h3 id="growth-earlier">Earlier runs</h3>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p>These are from before the guard was tried:</p>
     <div class="table-wrap">
       <table>
         <tr><th>Schema</th><th>Run</th><th>Shape</th><th>50</th><th>100</th><th>Ratio</th></tr>
@@ -294,6 +303,16 @@ python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
         <tr><td>v1.6.0</td><td>1</td><td>AuditLog with evidence</td><td>44.6 ms</td><td>92.0 ms</td><td>2.06</td></tr>
       </table>
     </div>
+    <p>My own run had all three shapes. Only the ratios are noted:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Shape</th><th>main</th><th>v1.6.0</th></tr>
+        <tr><td>EvaluationLog with evidence</td><td>5.48</td><td>1.68</td></tr>
+        <tr><td>AuditLog with evidence</td><td>6.67</td><td>1.83</td></tr>
+        <tr><td>EvaluationLog with one long evidence list</td><td>3.80</td><td>1.75</td></tr>
+      </table>
+    </div>
+    <p>As before, every ratio was above 3 on main and under 3 on v1.6.0.</p>
     <p>These tables alone do not show which rule takes the time. The EvaluationLog ratio moved a lot between runs, so
     its exact value means little.</p>
     <p><a href="how-to-check.html#growth">How to check this</a></p>
@@ -337,7 +356,7 @@ python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
 
   <article class="card" id="other-samples">
     <h2>Other sample runs</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Result:</strong> <code>examples</code> gives 2 <code>PASS</code> and exit code 0 on
     <code>testdata\good</code>, and 1 <code>FAIL</code> and exit code 1 on <code>testdata\bad</code>. A quick
     <code>bench</code> run of v1.6.0 against itself gives 4 rows.</p>

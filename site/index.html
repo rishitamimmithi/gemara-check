@@ -25,6 +25,7 @@
   on one laptop.</p>
   <ul>
     <li><span class="badge yes">Reproduced by the author</span> means I ran it again myself and got this result.</li>
+    <li><span class="badge partial">Spot-checked by the author</span> means I ran some of the cases again myself, not all.</li>
     <li><span class="badge no">Not yet reproduced by the author</span> means the result is written down, but I have not run it again
     myself.</li>
   </ul>
@@ -43,7 +44,7 @@
       <tr>
         <td><a href="findings.html#gemara-examples">2. gemara examples</a></td>
         <td>Both files pass on v1.6.0 and on main.</td>
-        <td><span class="badge no">Not yet reproduced by the author</span></td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
         <td><a href="findings.html#website">3. Website policy and risk catalog examples</a></td>
@@ -53,12 +54,17 @@
       <tr>
         <td><a href="findings.html#website-rest">3. Other website examples</a></td>
         <td>They pass on v1.6.0 and on main.</td>
-        <td><span class="badge no">Not yet reproduced by the author</span></td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#website-cue">3. Website files checked with <code>cue</code></a></td>
+        <td><code>cue</code> agreed with <code>gemara-check</code> on pass or fail in all 30 cases.</td>
+        <td><span class="badge partial">Spot-checked by the author</span>: 4 of 30</td>
       </tr>
       <tr>
         <td><a href="findings.html#skills">4. gemara-ai skills</a></td>
         <td>Not answered. The skills have no whole documents to check.</td>
-        <td><span class="badge no">Not yet reproduced by the author</span></td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
         <td><a href="findings.html#issue-28">5. Templates from pull request #28, on v1.6.0</a></td>
@@ -68,7 +74,7 @@
       <tr>
         <td><a href="findings.html#issue-28-main">5. Fixed #28 documents, on main</a></td>
         <td>They fail on main too.</td>
-        <td><span class="badge no">Not yet reproduced by the author</span></td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
         <td><a href="findings.html#timing">6. Validation time for an EvaluationLog</a></td>
@@ -83,8 +89,13 @@
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#growth-runs">7. How validation time grows, other runs</a></td>
-        <td>On main, twice the size took more than 3 times as long in every run.</td>
+        <td><a href="findings.html#growth-earlier">7. How validation time grows, earlier runs</a></td>
+        <td>On main, twice the size took more than 3 times as long in every run. On v1.6.0 it took less than 3 times as long.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#growth-runs">7. AuditLog with the guard, using <code>scaling</code></a></td>
+        <td>The AuditLog was much faster with the guard at every size.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
     </table>
@@ -119,7 +130,7 @@
       <tr>
         <td><a href="findings.html#other-samples">Other sample runs</a></td>
         <td><code>examples</code> on the good and bad files, and a quick <code>bench</code> run.</td>
-        <td><span class="badge no">Not yet reproduced by the author</span></td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
     </table>
   </div>
@@ -131,7 +142,10 @@
     error, not a schema (CUE) error, because the step that reads the document type stops at a repeated key first.
     A separate test shows that <code>#Policy</code> rejects the file too.</li>
     <li><strong><code>examples</code> can hide errors.</strong> The check can stop before it has listed all of
-    them. The <code>cue vet</code> tool showed more for <code>issue-28\adherence.yaml</code>.</li>
+    them. The <code>cue vet</code> tool showed more for <code>issue-28\adherence.yaml</code>. For the website's
+    <code>risk-catalog-example.yaml</code> on main, <code>cue</code> reported 2 errors
+    (<code>owner.accountable.0</code> and <code>owner.responsible.0</code>) and <code>examples</code> only the
+    <code>owner.responsible.0</code> one.</li>
     <li><strong>I chose the values in the filled-in #28 documents.</strong> The fixed versions pass, so the values
     are valid, but someone else could fill them in differently.</li>
     <li><strong>7 website files show as <code>FAIL</code> but are not broken examples.</strong> The files ending

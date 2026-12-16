@@ -154,6 +154,11 @@ th {
   background: #fff3e0;
 }
 
+.partial {
+  color: #1d3f73;
+  background: #e8eef8;
+}
+
 /* On a phone, each row of the summary tables becomes a block, so the status is
    not cut off. The first row is the column names, which are not needed then.
    Less padding leaves more room for the other tables. */

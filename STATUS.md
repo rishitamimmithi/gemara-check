@@ -31,13 +31,22 @@ Main results:
 ## Reproduced by the author
 
 - `coverage` on gemara main (879a71c): 534 changes, 172 killed, 30 invalid, 332 survived. The 332 is an upper bound,
-  because `cue-excludes` is ignored.
+  because `cue-excludes` is ignored. The breakdown by kind of change in `FINDINGS.md` is reproduced too.
 - `coverage` on the small sample repo: 11 changes, 3 killed, 1 invalid, 7 survived.
+- `examples` on `good`: 2 `PASS`, exit code 0. On `bad`: 1 `FAIL`, exit code 1.
+- A quick `bench` run of v1.6.0 against itself: 4 rows.
 - `examples` on `issue-28`: 4 `FAIL`, exit code 1. On `issue-28-fixed`: 3 `PASS`, exit code 0.
+- `drift` on `issue-28-fixed` from v1.6.0 to main: all 3 files `REGRESSED`.
+- The gemara examples pass on v1.6.0 and on main.
+- The gemara-ai skills have no YAML files to check.
 - The website's policy and risk catalog examples pass on v1.6.0 and fail on main, checked by hand with `cue vet`.
   Filed as website issue #101 for the Risk Catalog guide. Website issue #94 already notes the Policy half.
+- All the website results in section 3 of `FINDINGS.md`: the YAML files, the tutorials folder, the YAML copied out
+  of the pages, and `drift`. The second check with `cue` is only spot-checked: 4 of 30 cases, pass or fail agreed
+  in all 4.
 - `drift` on `testdata\drift`: `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1.
 - `scaling` on v1.6.0: all ratios under 3, exit code 0.
+- `scaling` on main and v1.6.0 with sizes 50 and 100: all ratios above 3 on main and under 3 on v1.6.0.
 - The AuditLog cause and fix, with the times in section 7 of `FINDINGS.md`. The script is `scripts/audit_scaling.py`,
   and the command is in the same section.
 - `go test` passes in all 7 packages.
@@ -134,7 +143,8 @@ The commands for the website and the timings are in `FINDINGS.md`.
 1. **`risks.yaml` from #28 fails with a YAML error, not a CUE error.** `DetectType` stops at the repeated key
    first. A separate test shows that `#Policy` rejects the file too.
 2. **`examples` can hide errors.** `yaml.Validate` can stop before listing all of them. `cue vet` showed more for
-   `issue-28\adherence.yaml`.
+   `issue-28\adherence.yaml`. For the website's `risk-catalog-example.yaml` on main, `cue` reported 2 errors
+   (`owner.accountable.0` and `owner.responsible.0`) and `examples` only the `owner.responsible.0` one.
 3. **I chose the values in the filled-in #28 documents.** The fixed versions pass, so the values are valid, but
    someone else could fill them in differently.
 4. **The 7 `.old-url.yaml` files on the website show as `FAIL`.** They are not Gemara documents. I kept them in
