@@ -84,7 +84,7 @@ it the screen. A test gives it a `strings.Builder` and then reads the text.
 |---|---|
 | `good` | Must pass |
 | `bad` | The capability has no id, so it must fail |
-| `issue-28` | The unfixed templates from pull request #28, filled in. Must fail |
+| `issue-28` | The unfixed templates from issue #28, filled in. Must fail |
 | `issue-28-fixed` | The same documents with the fix. They pass, so the template mistake is the only problem |
 | `schema-v1.6.0` | A frozen copy of the rules, so the tests give the same result every time |
 

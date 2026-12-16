@@ -16,7 +16,7 @@ The last two columns mean different things:
 | 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes | Yes |
 | 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Yes. The second check with `cue` is spot-checked, 4 of 30 cases |
 | 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Yes |
-| 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes, on v1.6.0 and on main |
+| 5 | Do the templates from issue #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes, on v1.6.0 and on main |
 | 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Yes, in one run |
 | 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix, for the earlier runs, and for the runs with the guard in one run |
 
@@ -51,7 +51,7 @@ Expand-Archive -Force "$T\gemara-ai.zip" "$T\gemara-ai"
 | v1.6.0 | gemara tag v1.6.0, commit 14a8b1c, the copy in `testdata\schema-v1.6.0` |
 | main | gemara commit 879a71c. On 2026-12-16 this was the latest commit on main |
 | website | commit e6c8195 |
-| gemara-ai | commit cb571a9 (main, before my fix in #28) |
+| gemara-ai | commit cb571a9 (main, before my fix for #28) |
 
 In raw errors, I shortened the temporary folder to `$T`.
 
@@ -237,7 +237,7 @@ The skills have YAML only as templates inside Markdown, with placeholders such a
 cannot be checked until someone fills it in. I only did that for the three templates in #28, see below. So I
 do not know if the templates in the other skills are right.
 
-## 5. Templates from pull request #28
+## 5. Templates from issue #28
 
 ```powershell
 .\gemara-check.exe examples .\testdata\issue-28 --schema .\testdata\schema-v1.6.0
