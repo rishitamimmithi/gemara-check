@@ -17,6 +17,7 @@ import (
 	"github.com/rishitamimmithi/gemara-check/internal/coverage"
 	"github.com/rishitamimmithi/gemara-check/internal/drift"
 	"github.com/rishitamimmithi/gemara-check/internal/examples"
+	"github.com/rishitamimmithi/gemara-check/internal/scaling"
 	"github.com/rishitamimmithi/gemara-check/internal/schema"
 )
 
@@ -32,6 +33,7 @@ const usage = `Usage:
   gemara-check coverage <repo-path> [--output report.md]
   gemara-check bench <schema-path> --compare <schema-path> [--sizes 10,50,100]
   gemara-check drift <examples-folder> --from <schema-path> --to <schema-path>
+  gemara-check scaling <schema-path> [--small 250] [--large 500] [--threshold 3]
 `
 
 func main() {
@@ -54,6 +56,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runBench(args[1:], stdout, stderr)
 	case "drift":
 		return runDrift(args[1:], stdout, stderr)
+	case "scaling":
+		return runScaling(args[1:], stdout, stderr)
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return exitOK
@@ -209,6 +213,62 @@ func runDrift(args []string, stdout, stderr io.Writer) int {
 // firstError returns the first of the errors, in the order examples prints them.
 func firstError(err error) error {
 	return errors.Errors(errors.Sanitize(errors.Promote(err, "")))[0]
+}
+
+const scalingCaveat = "Caveat: timings come from one machine. Only validation is timed; " +
+	"in a whole command run, CLI startup dominates at small sizes."
+
+// runScaling exits 1 when the time grows by more than --threshold from the small
+// document to the large one.
+func runScaling(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("scaling", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	small := flags.Int("small", 250, "size of the small document")
+	large := flags.Int("large", 500, "size of the large document")
+	threshold := flags.Float64("threshold", 3, "highest ratio of large time to small time")
+	path, err := parseArgs(flags, args)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	if *small < 1 || *large <= *small {
+		return fail(stderr, fmt.Errorf("--small must be above 0 and --large must be above --small"))
+	}
+	// Written this way so that NaN is refused too.
+	if !(*threshold > 0) {
+		return fail(stderr, fmt.Errorf("--threshold must be above 0"))
+	}
+
+	value, err := schema.Load(path)
+	if err != nil {
+		return fail(stderr, err)
+	}
+
+	fmt.Fprintln(stdout, scalingCaveat)
+	fmt.Fprintf(stdout, "\n| Shape | %d | %d | Ratio |\n|---|---|---|---|\n", *small, *large)
+	code := exitOK
+	for _, shape := range bench.Shapes {
+		// Each row is printed when it is ready, because a large size can take minutes.
+		result, err := scaling.Measure(value, shape, *small, *large)
+		if err != nil {
+			return fail(stderr, err)
+		}
+		verdict := ""
+		if result.Ratio() > *threshold {
+			verdict = " above threshold"
+			code = exitFail
+		}
+		fmt.Fprintf(stdout, "| %s | %s | %s | %.2f%s |\n",
+			shape.Name, timing(result.Small), timing(result.Large), result.Ratio(), verdict)
+	}
+	return code
+}
+
+// timing prints a time, and says so when it comes from fewer runs than usual.
+func timing(t scaling.Timing) string {
+	if t.Runs < scaling.Runs {
+		return ms(t.Time) + " (1 run)"
+	}
+	return ms(t.Time)
 }
 
 // parseSizes turns "10,50" into the numbers 10 and 50.

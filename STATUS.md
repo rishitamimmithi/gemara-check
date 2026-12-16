@@ -12,6 +12,7 @@ Last updated 2026-12-16. Nothing was pushed, and nothing was posted on GitHub.
 | 4. Research | Done for all whole documents. Results are in `FINDINGS.md` |
 | 5. `bench` command | Works and is tested. Timings are in `FINDINGS.md` |
 | 6. `drift` command | Works and is tested. Shows which files change from pass to fail between two schema versions. It does not show that either version is right |
+| 7. `scaling` command | Works and is tested. Shows how much longer a document of twice the size takes. It does not show which rule is slow |
 
 Main results:
 
@@ -38,7 +39,7 @@ go test ./...
 go build ./cmd/gemara-check
 ```
 
-Expect `ok` for all 6 packages.
+Expect `ok` for all 7 packages.
 
 ```powershell
 .\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -81,6 +82,14 @@ $LASTEXITCODE
 ```
 
 Expect one each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, then `1`.
+
+```powershell
+.\gemara-check.exe scaling .\testdata\schema-v1.6.0
+$LASTEXITCODE
+```
+
+Expect 2 rows with ratios under 3, then `0`. The times are different on every run, and a busy computer can
+change the ratios.
 
 The full coverage run takes 3 to 4 minutes. It uses a copy, so the gemara folder is not touched:
 

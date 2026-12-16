@@ -6,6 +6,7 @@ A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema re
 - `coverage` finds schema rules that no fixture test protects.
 - `bench` times validation on two schema versions.
 - `drift` shows which files change from pass to fail between two schema versions.
+- `scaling` checks whether validation time grows much faster than the document.
 
 ## Build
 
@@ -119,14 +120,42 @@ What it does not prove:
 - Only the files in the folder are checked. It says nothing about other documents people have.
 - It has the same limits as `examples`: no YAML inside Markdown, and no way to skip files.
 
+## scaling
+
+```powershell
+.\gemara-check.exe scaling .\testdata\schema-v1.6.0 --small 250 --large 500 --threshold 3
+```
+
+For each document shape, it makes a small and a large document, times their validation and prints the ratio of
+the two times. These are also the default sizes and threshold.
+
+| Shape | What the size counts |
+|---|---|
+| EvaluationLog with evidence | assessments, two evidence items each (the shape `bench` uses) |
+| AuditLog with evidence | audit results, two evidence items each |
+
+Each time is the middle of 3 runs. If the first run takes more than 20 seconds, that one run is used and the
+table says `(1 run)`. Twice the size gives a ratio near 2 when the time grows with the document.
+
+On gemara main (879a71c) these sizes can take many minutes. Start with `--small 50 --large 100`.
+
+What it does not prove:
+
+- A ratio under the threshold does not mean validation is fast. It only compares two sizes.
+- A high ratio does not say which rule is slow.
+- Only these two shapes are tried. Another document could be much slower.
+- Timings come from one machine and change from run to run. A ratio near the threshold can go either way.
+- At small sizes a ratio means little, because a few milliseconds cannot be timed well.
+- Only validation is timed. In a whole command run, program startup dominates at small sizes.
+
 ## Exit codes
 
 Read the exit code in PowerShell with `$LASTEXITCODE`.
 
 | Code | Meaning |
 |---|---|
-| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived. `bench`: the run finished. `drift`: no file regressed |
-| 1 | `examples`: at least one file failed. `drift`: at least one file regressed |
+| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived. `bench`: the run finished. `drift`: no file regressed. `scaling`: no ratio above the threshold |
+| 1 | `examples`: at least one file failed. `drift`: at least one file regressed. `scaling`: a ratio above the threshold |
 | 2 | The command could not run, for example because a folder is missing |
 
 ## Tests
