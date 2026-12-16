@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>gemara-check findings: summary</title>
+  <title>Case study: what gemara-check found in Gemara</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <nav aria-label="Pages">
-    <a href="index.html" aria-current="page">Summary</a>
-    <a href="findings.html">Findings</a>
+    <a href="index.html">Home</a>
+    <a href="index.html#use-it">Use it</a>
+    <a href="case-study.html" aria-current="page">Case study</a>
     <a href="how-to-check.html">How to check</a>
     <a href="about.html">About</a>
   </nav>
 </header>
 <main>
-  <h1>What gemara-check found in Gemara</h1>
+  <h1>Case study: what gemara-check found in Gemara</h1>
   <p><code>gemara-check</code> is a command-line tool for
   <a href="https://github.com/gemaraproj/gemara">Gemara</a> schema repositories. It checks YAML files against a
   Gemara schema, compares schema versions, finds schema rules that no fixture test protects, and times validation.
@@ -46,7 +47,7 @@
         <td>Both files pass on v1.6.0 and on main.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
-      <tr>
+      <tr id="drift">
         <td><a href="findings.html#website">3. Website policy and risk catalog examples</a></td>
         <td>They pass on v1.6.0 and fail on main.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
@@ -66,7 +67,7 @@
         <td>Not answered. The skills have no whole documents to check.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
-      <tr>
+      <tr id="examples">
         <td><a href="findings.html#issue-28">5. Templates from issue #28, on v1.6.0</a></td>
         <td>The unfixed documents give 4 <code>FAIL</code>, the fixed ones 3 <code>PASS</code>.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
@@ -82,7 +83,7 @@
         across runs (9.6 s middle time in the author's run) and v1.6.0 took less than half a second.</td>
         <td><span class="badge yes">Reproduced by the author</span>: single run</td>
       </tr>
-      <tr>
+      <tr id="scaling">
         <td><a href="findings.html#growth">7. Slow AuditLog: cause and fix</a></td>
         <td>On main, 200 results took 12.11 s. The cause is the evidence-ID reuse check. With a guard it took
         0.23 s.</td>
