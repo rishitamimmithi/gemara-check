@@ -10,6 +10,9 @@ A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema re
 - `drift` shows which files change from pass to fail between two schema versions.
 - `scaling` checks whether validation time grows much faster than the document.
 
+The findings from these commands are on the project site:
+https://rishitamimmithi.github.io/gemara-check/
+
 ## Build
 
 You need Go 1.26 or newer. In Windows PowerShell:
