@@ -4,7 +4,7 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 
 - My code is under the MIT license. `testdata/schema-v1.6.0` is copied unchanged from gemaraproj/gemara v1.6.0 and
   stays under Apache-2.0.
-- **The site is not published.** It only opens from the `site/` folder.
+- The site is published at https://rishitamimmithi.github.io/gemara-check/ by the pages workflow.
 - The work up to commit b8d7e71 is pushed, and both workflows passed on GitHub at that commit.
 
 ## Done
@@ -109,7 +109,7 @@ gemara-check scaling .\gemara-main
 I ran all three with a copy of `testdata\issue-28` as `my-documents`: `examples` gave 4 `FAIL` and exit code 1,
 `drift` gave 4 `SAME-FAIL` and exit code 0. `scaling` on v1.6.0 gave 3 ratios under 3 and exit code 0. On
 gemara main (879a71c) it gave ratios of 8.25, 9.11 and 7.35, all above the threshold, and exit code 1. That run
-took about 8 minutes. Single run.
+took about 8 minutes. Single run. Not yet reproduced by the author.
 
 In CI, this is the workflow from `docs/example-website-drift.yml`, without its opening comments. It is written
 for the website repo, so `website/how-to` is the folder it checks:
