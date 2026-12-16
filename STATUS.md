@@ -23,8 +23,8 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 Main results:
 
 - The website's policy and risk catalog examples pass on v1.6.0, the version they name, and fail on main.
-- On main, an EvaluationLog with 200 assessments took 10 to 25 seconds to validate. On v1.6.0 it took less than
-  half a second.
+- On main, an EvaluationLog with 200 assessments took about 10 to 25 seconds across runs (9.6 s middle time in the
+  author's run) to validate. On v1.6.0 it took less than half a second.
 - On main, the evidence-ID reuse check makes a large AuditLog slow, the same as gemara issue #761. A guard that
   skips IDs used only once fixed it in my runs: 12.11 s became 0.23 s with 200 results.
 
