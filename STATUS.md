@@ -11,6 +11,7 @@ Last updated 2026-12-16. Nothing was pushed, and nothing was posted on GitHub.
 | 3. README | Written. It also lists what does not work |
 | 4. Research | Done for all whole documents. Results are in `FINDINGS.md` |
 | 5. `bench` command | Works and is tested. Timings are in `FINDINGS.md` |
+| 6. `drift` command | Works and is tested. Shows which files change from pass to fail between two schema versions. It does not show that either version is right |
 
 Main results:
 
@@ -37,7 +38,7 @@ go test ./...
 go build ./cmd/gemara-check
 ```
 
-Expect `ok` for all 5 packages.
+Expect `ok` for all 6 packages.
 
 ```powershell
 .\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -73,6 +74,13 @@ Expect `| Total | 11 | 3 | 1 | 7 |` in the table.
 ```
 
 Expect 4 rows. The times are different on every run.
+
+```powershell
+.\gemara-check.exe drift .\testdata\drift\examples --from .\testdata\drift\from --to .\testdata\drift\to
+$LASTEXITCODE
+```
+
+Expect one each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, then `1`.
 
 The full coverage run takes 3 to 4 minutes. It uses a copy, so the gemara folder is not touched:
 

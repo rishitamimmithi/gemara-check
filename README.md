@@ -5,6 +5,7 @@ A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema re
 - `examples` checks every YAML file in a folder against a Gemara schema.
 - `coverage` finds schema rules that no fixture test protects.
 - `bench` times validation on two schema versions.
+- `drift` shows which files change from pass to fail between two schema versions.
 
 ## Build
 
@@ -86,14 +87,46 @@ Times of a few milliseconds are not reliable.
 
 On gemara main (879a71c), 200 assessments took 10 to 25 seconds per validation on my laptop, so start small.
 
+## drift
+
+Catches website how-tos that pass on the pinned version but fail on main.
+
+```powershell
+.\gemara-check.exe drift C:\path\to\website\how-to --from .\testdata\schema-v1.6.0 --to C:\path\to\gemara
+```
+
+It runs the `examples` check twice, once with each schema, and prints one line per file:
+
+| Line | `--from` | `--to` |
+|---|---|---|
+| `SAME-PASS` | pass | pass |
+| `SAME-FAIL` | fail | fail |
+| `REGRESSED` | pass | fail |
+| `FIXED` | fail | pass |
+
+Under a `REGRESSED` line is the first error from the `--to` schema. To see all four answers, use the small
+made-up schemas in `testdata\drift`:
+
+```powershell
+.\gemara-check.exe drift .\testdata\drift\examples --from .\testdata\drift\from --to .\testdata\drift\to
+```
+
+What it does not prove:
+
+- `SAME-FAIL` does not mean the same error. The file can fail for a new reason on `--to`.
+- `REGRESSED` does not say that the file or the schema is wrong. A new version may reject it on purpose.
+- `SAME-PASS` does not mean the document still means the same thing on `--to`.
+- Only the files in the folder are checked. It says nothing about other documents people have.
+- It has the same limits as `examples`: no YAML inside Markdown, and no way to skip files.
+
 ## Exit codes
 
 Read the exit code in PowerShell with `$LASTEXITCODE`.
 
 | Code | Meaning |
 |---|---|
-| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived. `bench`: the run finished |
-| 1 | `examples`: at least one file failed |
+| 0 | `examples`: every file passed. `coverage`: the run finished, even if changes survived. `bench`: the run finished. `drift`: no file regressed |
+| 1 | `examples`: at least one file failed. `drift`: at least one file regressed |
 | 2 | The command could not run, for example because a folder is missing |
 
 ## Tests

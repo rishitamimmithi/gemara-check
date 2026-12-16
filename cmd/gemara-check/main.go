@@ -15,6 +15,7 @@ import (
 
 	"github.com/rishitamimmithi/gemara-check/internal/bench"
 	"github.com/rishitamimmithi/gemara-check/internal/coverage"
+	"github.com/rishitamimmithi/gemara-check/internal/drift"
 	"github.com/rishitamimmithi/gemara-check/internal/examples"
 	"github.com/rishitamimmithi/gemara-check/internal/schema"
 )
@@ -30,6 +31,7 @@ const usage = `Usage:
   gemara-check examples <folder> --schema <path>
   gemara-check coverage <repo-path> [--output report.md]
   gemara-check bench <schema-path> --compare <schema-path> [--sizes 10,50,100]
+  gemara-check drift <examples-folder> --from <schema-path> --to <schema-path>
 `
 
 func main() {
@@ -50,6 +52,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runCoverage(args[1:], stdout, stderr)
 	case "bench":
 		return runBench(args[1:], stdout, stderr)
+	case "drift":
+		return runDrift(args[1:], stdout, stderr)
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return exitOK
@@ -162,6 +166,49 @@ func runBench(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return exitOK
+}
+
+// runDrift exits 1 only when a file that passed on --from fails on --to.
+func runDrift(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("drift", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	fromPath := flags.String("from", "", "folder with the older schema (required)")
+	toPath := flags.String("to", "", "folder with the newer schema (required)")
+	folder, err := parseArgs(flags, args)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	if *fromPath == "" || *toPath == "" {
+		return fail(stderr, fmt.Errorf("--from and --to are required"))
+	}
+
+	from, err := schema.Load(*fromPath)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	to, err := schema.Load(*toPath)
+	if err != nil {
+		return fail(stderr, err)
+	}
+	results, err := drift.Compare(from, to, folder)
+	if err != nil {
+		return fail(stderr, err)
+	}
+
+	code := exitOK
+	for _, result := range results {
+		fmt.Fprintf(stdout, "%s %s\n", result.Status, result.File)
+		if result.Status == drift.Regressed {
+			code = exitFail
+			fmt.Fprint(stdout, indent(errors.Details(firstError(result.Err), nil)))
+		}
+	}
+	return code
+}
+
+// firstError returns the first of the errors, in the order examples prints them.
+func firstError(err error) error {
+	return errors.Errors(errors.Sanitize(errors.Promote(err, "")))[0]
 }
 
 // parseSizes turns "10,50" into the numbers 10 and 50.
