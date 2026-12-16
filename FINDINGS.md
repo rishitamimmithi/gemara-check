@@ -83,8 +83,8 @@ check the method itself.
 | open-enum | 9 | 0 |
 | drop-regex | 1 | 0 |
 
-The 332 is an upper bound, because `coverage` ignores the `cue-excludes` lines in `fixtures.yaml`. The surviving
-changes are not triaged. I do not know how many are missing tests.
+The 332 is an upper bound, because `coverage` ignores the `cue-excludes` lines in `fixtures.yaml`. A sample of 20 of the surviving
+changes is triaged in TRIAGE.md; 5 of those are checked by the author (4 missing tests, 1 makes no difference). I do not know how many are missing tests.
 
 ## 2. gemara examples
 
