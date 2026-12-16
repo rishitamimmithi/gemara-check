@@ -49,7 +49,6 @@ Everything else is not yet reproduced by the author.
   choose values first.
 - **The 332 surviving changes are not triaged.** It was not part of this work.
 - **The GitHub Action is not started.** It is a later milestone.
-- **The repo link on the site is a TODO.** It goes in the Source section of `site\about.html`.
 
 ## Check my work
 
