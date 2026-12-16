@@ -13,6 +13,7 @@ these yet.
 | 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) |
 | 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes |
 | 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ |
+| 7 | Does the time grow faster than the document? | On main, yes, for both shapes tried. Not on v1.6.0 | Main: over 3 in 2 runs, ratios differ. v1.6.0: 1 run |
 
 ## Setup
 
@@ -269,6 +270,39 @@ On v1.6.0 it was 1.9 to 2.1 times longer.
 
 What it does not show: which rule takes the time. I only timed the whole schema. Other document shapes and
 other computers were not tested.
+
+## 7. How validation time grows with document size
+
+`$T` is set up as above.
+
+```powershell
+.\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
+.\gemara-check.exe scaling .\testdata\schema-v1.6.0 --small 50 --large 100
+```
+
+Main, run 1:
+
+| Shape | 50 | 100 | Ratio |
+|---|---|---|---|
+| EvaluationLog with evidence | 794.1 ms | 3107.5 ms | 3.91 above threshold |
+| AuditLog with evidence | 499.6 ms | 4047.7 ms | 8.10 above threshold |
+
+Main, run 2:
+
+| Shape | 50 | 100 | Ratio |
+|---|---|---|---|
+| EvaluationLog with evidence | 530.2 ms | 3214.9 ms | 6.06 above threshold |
+| AuditLog with evidence | 402.1 ms | 3333.1 ms | 8.29 above threshold |
+
+v1.6.0, one run:
+
+| Shape | 50 | 100 | Ratio |
+|---|---|---|---|
+| EvaluationLog with evidence | 73.8 ms | 106.8 ms | 1.45 |
+| AuditLog with evidence | 44.6 ms | 92.0 ms | 2.06 |
+
+What it does not show: which rule takes the time. The `EvaluationLog` ratio moved a lot between runs, so its
+exact value means little.
 
 ## Unconfirmed
 
