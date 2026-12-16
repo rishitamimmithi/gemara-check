@@ -2,18 +2,33 @@
 
 Every command below is for Windows PowerShell, run from `C:\Users\rishi\gemara-check` after
 `go build ./cmd/gemara-check`. All runs were done on 2026-12-16 on my laptop, one after the other.
-"Reproduced" means a second run gave exactly the same output on the same machine. Nobody else has checked
-these yet.
 
-| # | Question | Result | Reproduced |
-|---|---|---|---|
-| 1 | Does `coverage` match my known numbers on gemara main? | Yes, exactly | Yes |
-| 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes |
-| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes |
-| 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) |
-| 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes |
-| 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ |
-| 7 | Does the time grow faster than the document? | On main, yes, for both shapes tried. Not on v1.6.0 | Main: over 3 in 2 runs, ratios differ. v1.6.0: 1 run |
+The last two columns mean different things:
+
+- "Same in a second run": the command was run twice on this laptop, and whether the output was the same.
+- "Reproduced by the author": I ran the command again myself and got the result. Everything else is not yet
+  reproduced by the author. Nobody else has checked any of it.
+
+| # | Question | Result | Same in a second run | Reproduced by the author |
+|---|---|---|---|---|
+| 1 | Does `coverage` match my known numbers on gemara main? | Yes, exactly | Yes | Yes, the totals |
+| 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes | Not yet |
+| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Not yet |
+| 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Not yet |
+| 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes on v1.6.0. Not yet on main |
+| 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Not yet |
+| 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix. Not yet for the other tables |
+
+Checks of the tool on its own sample files. The commands are in `STATUS.md`:
+
+| Check | Result | Reproduced by the author |
+|---|---|---|
+| `coverage` on `testdata\coverage-repo` | 11 changes: 3 killed, 1 invalid, 7 survived | Yes |
+| `drift` on `testdata\drift` | One each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1 | Yes |
+| `scaling` on v1.6.0 with the default sizes, 250 and 500 | All 3 ratios under 3, exit code 0 | Yes |
+| `go test ./...` | `ok` for all 7 packages. The `scaling` tests sometimes fail, see `STATUS.md` | Yes |
+| `examples` on `testdata\good` and `testdata\bad` | 2 `PASS` and exit code 0, then 1 `FAIL` and exit code 1 | Not yet |
+| `bench` on v1.6.0 against itself | 4 rows | Not yet |
 
 ## Setup
 
@@ -64,7 +79,8 @@ check the method itself.
 | open-enum | 9 | 0 |
 | drop-regex | 1 | 0 |
 
-The surviving changes are not triaged. I do not know how many are missing tests.
+The 332 is an upper bound, because `coverage` ignores the `cue-excludes` lines in `fixtures.yaml`. The surviving
+changes are not triaged. I do not know how many are missing tests.
 
 ## 2. gemara examples
 
@@ -283,12 +299,74 @@ Run 3, with main first, to see if the order matters:
 What the data shows: on main, going from 100 to 200 assessments made the middle time 6.7 to 9.2 times longer.
 On v1.6.0 it was 1.9 to 2.1 times longer.
 
-What it does not show: which rule takes the time. I only timed the whole schema. Other document shapes and
-other computers were not tested.
+What it does not show: which rule takes the time. I only timed the whole schema. Gemara issue #761 says it is
+the evidence-ID reuse check. Other computers were not tested. Section 7 has other document shapes.
 
 ## 7. How validation time grows with document size
 
-`$T` is set up as above.
+### Cause of the slow AuditLog
+
+Reproduced by the author.
+
+The slow part is the evidence-ID reuse check in `auditlog.cue`. It is the same problem as gemara issue #761, which
+is about the EvaluationLog. The check does its work for every evidence ID, even when the ID is used only once. An
+`if len(occurrences) > 1` guard skips those IDs. With the guard, the slowdown is gone.
+
+Time to validate one AuditLog, in my runs:
+
+| Schema | 50 results | 100 results | 200 results |
+|---|---|---|---|
+| main | 0.34 s | 1.93 s | 12.11 s |
+| main with the guard | 0.15 s | 0.26 s | 0.23 s |
+
+The exact command for these runs is not written down here yet. The guard is only in my own test copy. It is not in
+gemara main at 879a71c.
+
+### The same check with a command
+
+Not yet reproduced by the author.
+
+This makes a second copy of main, adds the guard to `auditlog.cue` and times both copies. `$T` is set up as above:
+
+```powershell
+Expand-Archive -Force "$T\gemara-main.zip" "$T\gemara-guard"
+$file = "$T\gemara-guard\auditlog.cue"
+$old = 'for id, occurrences in _evidenceByID {'
+$new = 'for id, occurrences in _evidenceByID if len(occurrences) > 1 {'
+[IO.File]::WriteAllText($file, [IO.File]::ReadAllText($file).Replace($old, $new))
+.\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
+.\gemara-check.exe scaling "$T\gemara-guard" --small 50 --large 100
+.\gemara-check.exe scaling "$T\gemara-guard" --small 100 --large 200
+```
+
+The first two `scaling` commands took 14 to 23 seconds each, the last one 64 seconds. The first two were run twice:
+
+| Schema | Run | Shape | Sizes | Small | Large | Ratio |
+|---|---|---|---|---|---|---|
+| main | 1 | EvaluationLog with evidence | 50, 100 | 479.7 ms | 2915.3 ms | 6.08 above threshold |
+| main | 1 | AuditLog with evidence | 50, 100 | 645.9 ms | 3346.3 ms | 5.18 above threshold |
+| main | 1 | EvaluationLog with one long evidence list | 50, 100 | 96.1 ms | 340.3 ms | 3.54 above threshold |
+| main | 2 | EvaluationLog with evidence | 50, 100 | 285.5 ms | 2932.1 ms | 10.27 above threshold |
+| main | 2 | AuditLog with evidence | 50, 100 | 288.6 ms | 1780.3 ms | 6.17 above threshold |
+| main | 2 | EvaluationLog with one long evidence list | 50, 100 | 60.2 ms | 296.1 ms | 4.92 above threshold |
+| with the guard | 1 | EvaluationLog with evidence | 50, 100 | 319.6 ms | 2480.2 ms | 7.76 above threshold |
+| with the guard | 1 | AuditLog with evidence | 50, 100 | 79.6 ms | 308.7 ms | 3.88 above threshold |
+| with the guard | 1 | EvaluationLog with one long evidence list | 50, 100 | 275.2 ms | 1191.1 ms | 4.33 above threshold |
+| with the guard | 2 | EvaluationLog with evidence | 50, 100 | 244.3 ms | 4213.3 ms | 17.25 above threshold |
+| with the guard | 2 | AuditLog with evidence | 50, 100 | 143.4 ms | 253.1 ms | 1.76 |
+| with the guard | 2 | EvaluationLog with one long evidence list | 50, 100 | 123.9 ms | 358.5 ms | 2.89 |
+| with the guard | 1 | EvaluationLog with evidence | 100, 200 | 4839.8 ms | 34661.0 ms (1 run) | 7.16 above threshold |
+| with the guard | 1 | AuditLog with evidence | 100, 200 | 261.8 ms | 554.0 ms | 2.12 |
+| with the guard | 1 | EvaluationLog with one long evidence list | 100, 200 | 693.0 ms | 3553.7 ms | 5.13 above threshold |
+
+The AuditLog was much faster with the guard at every size. One guarded ratio was still above 3, but its times were
+short, and short times move a lot. The two EvaluationLog shapes stayed slow, because this copy changes only
+`auditlog.cue`. I did not run the AuditLog on main with 200 results here.
+
+### Earlier runs
+
+Not yet reproduced by the author. These were done before the third shape was added, so the command now prints one
+more row:
 
 ```powershell
 .\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
@@ -316,8 +394,8 @@ v1.6.0, one run:
 | EvaluationLog with evidence | 73.8 ms | 106.8 ms | 1.45 |
 | AuditLog with evidence | 44.6 ms | 92.0 ms | 2.06 |
 
-What it does not show: which rule takes the time. The `EvaluationLog` ratio moved a lot between runs, so its
-exact value means little.
+These tables alone do not show which rule takes the time. The `EvaluationLog` ratio moved a lot between runs, so
+its exact value means little.
 
 ## Unconfirmed
 
