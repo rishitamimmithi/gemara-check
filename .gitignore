@@ -1,3 +1,4 @@
 *.exe
 /gemara-check
 /report.md
+scripts/audit_*.yaml

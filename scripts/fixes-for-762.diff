@@ -1,0 +1,81 @@
+diff --git a/auditlog.cue b/auditlog.cue
+index f6b81fd..c1f832b 100644
+--- a/auditlog.cue
++++ b/auditlog.cue
+@@ -69,12 +69,14 @@ import "list"
+ 			}
+ 		}
+ 		for id, occurrences in _evidenceByID {
++			if len(occurrences) > 1 {
+ 			let at = [for o, _ in occurrences {o}]
+ 			let items = [for o in occurrences {o}]
+ 			for n, item in items
+ 			if n > 0 {
+ 				_evidenceIDReuse: "evidence id \(id) names two different evidence items in this log: \(at[n]) differs from \(at[0])": true & (item == items[0])
+ 			}
++			}
+ 		}
+ 
+ 		// An evidence source names where the evidence came from, so its reference-id
+diff --git a/evaluationlog.cue b/evaluationlog.cue
+index b633f22..df4c076 100644
+--- a/evaluationlog.cue
++++ b/evaluationlog.cue
+@@ -49,11 +49,13 @@ package gemara
+ 			(item.id): "evaluations.\(i).assessment-logs.\(j).evidence.\(k)": item
+ 		}
+ 	} {
+-		let at = [for o, _ in occurrences {o}]
+-		let items = [for o in occurrences {o}]
+-		for n, item in items
+-		if n > 0 {
+-			_evidenceIDReuse: "evidence id \(id) names two different evidence items in this log: \(at[n]) differs from \(at[0])": true & (item == items[0])
++		if len(occurrences) > 1 {
++			let at = [for o, _ in occurrences {o}]
++			let items = [for o in occurrences {o}]
++			for n, item in items
++			if n > 0 {
++				_evidenceIDReuse: "evidence id \(id) names two different evidence items in this log: \(at[n]) differs from \(at[0])": true & (item == items[0])
++			}
+ 		}
+ 	}
+ 
+diff --git a/guidancecatalog.cue b/guidancecatalog.cue
+index a3292ba..7f4980c 100644
+--- a/guidancecatalog.cue
++++ b/guidancecatalog.cue
+@@ -30,7 +30,7 @@ import "list"
+ 		_uniqueGuidelineIds: {for i, g in guidelines {(g.id): "guidelines[\(i)]"}}
+ 		groups: [#Group, ...#Group]
+ 		let _validGroupIds = [for g in groups {g.id}]
+-		let _validGuidelineIds = [for g in guidelines {g.id}]
++		_declaredGuidelineIds: {for g in guidelines {(g.id): true}}
+ 
+ 		// Unify the valid ID list with a list.Contains constraint to require each entry's value exists
+ 		for i, g in guidelines {
+@@ -38,7 +38,7 @@ import "list"
+ 		}
+ 		for i, g in guidelines if g."see-also" != _|_ {
+ 			for j, sa in g."see-also" {
+-				_seeAlsoValidation: "\(i)-\(j)": _validGuidelineIds & list.Contains(sa)
++				_seeAlsoValidation: "guidelines[\(i)].see-also[\(j)] names \(sa), which is not a guideline id in this catalog": true & _declaredGuidelineIds[sa]
+ 			}
+ 		}
+ 		if metadata."applicability-groups" != _|_ {
+diff --git a/policy.cue b/policy.cue
+index 3a691f7..f470faf 100644
+--- a/policy.cue
++++ b/policy.cue
+@@ -105,10 +105,10 @@ import "list"
+ 	if accepted != _|_ {
+ 		_uniqueAcceptedRiskIds: {for i, a in accepted {(a.id): "accepted[\(i)]"}}
+ 
+-		let _validMitigatedIds = [if mitigated != _|_ for m in mitigated {m.id}]
++		_declaredMitigatedIds: {if mitigated != _|_ for m in mitigated {(m.id): true}}
+ 		for i, a in accepted {
+ 			if a."target-id" != _|_ {
+-				_targetValidation: "\(i)": _validMitigatedIds & list.Contains(a."target-id")
++				_targetValidation: "accepted[\(i)].target-id names \(a."target-id"), which is not a mitigated risk id in this policy": true & _declaredMitigatedIds[a."target-id"]
+ 			}
+ 		}
+ 	}
