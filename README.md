@@ -1,5 +1,7 @@
 # gemara-check
 
+[![test](https://github.com/rishitamimmithi/gemara-check/actions/workflows/test.yml/badge.svg)](https://github.com/rishitamimmithi/gemara-check/actions/workflows/test.yml)
+
 A command-line tool for [Gemara](https://github.com/gemaraproj/gemara) schema repositories.
 
 - `examples` checks every YAML file in a folder against a Gemara schema.

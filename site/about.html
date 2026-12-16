@@ -68,9 +68,12 @@
   <code>scaling</code> on every pull request. It builds the tool from source and passes the exit code on: a
   <code>FAIL</code>, a <code>REGRESSED</code> file or a ratio above the threshold fails the job. There is an example
   for the Gemara website that runs <code>drift</code> on its how-to guides, from the pinned version to main.</p>
+  <p><span class="badge yes">Reproduced by the author</span> Both workflows passed on GitHub at commit b8d7e71, on
+  Linux and Windows. The self-test got the exit codes it expects: 1 for <code>drift</code>, 0 for
+  <code>examples</code> and 0 for <code>scaling</code>.</p>
   <p><strong>Does not do:</strong> <code>coverage</code> or <code>bench</code>. It does not fetch a schema, so the
-  project checks out gemara itself. It does not comment on pull requests, it has no release tag yet, and it has
-  not run on GitHub yet. <code>scaling</code> on shared CI machines can pass one run and fail the next.</p>
+  project checks out gemara itself. It does not comment on pull requests, and it has no release tag yet.
+  <code>scaling</code> on shared CI machines can pass one run and fail the next.</p>
 
   <h2 id="limits">What these findings do not prove</h2>
   <ul>

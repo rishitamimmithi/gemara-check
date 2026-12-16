@@ -5,8 +5,7 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 - My code is under the MIT license. `testdata/schema-v1.6.0` is copied unchanged from gemaraproj/gemara v1.6.0 and
   stays under Apache-2.0.
 - **The site is not published.** It only opens from the `site/` folder.
-- The work up to commit 636b923 is pushed. The CI workflows and the GitHub Action after it are not, so they
-  have never run on GitHub.
+- The work up to commit b8d7e71 is pushed, and both workflows passed on GitHub at that commit.
 
 ## Done
 
@@ -20,7 +19,7 @@ Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website 
 | 6. `drift` command | Works and is tested. Shows which files change from pass to fail between two schema versions. It does not show that either version is right |
 | 7. `scaling` command | Works and is tested. Shows how much longer a document of twice the size takes. It does not show which rule is slow |
 | 8. Site | Done. Plain HTML and CSS in `site/`, open `site\index.html`. A test fails if a command block, an output block or a number on the site is missing from the notes |
-| 9. GitHub Action | Written, not yet run on GitHub. `action.yml` runs `examples`, `drift` or `scaling` and passes the exit code on. `test.yml` runs `go vet` and `go test` on Linux and Windows. `action-selftest.yml` runs the Action on `testdata`. `docs/example-website-drift.yml` is an example for the website and does not run here |
+| 9. GitHub Action | Works on GitHub. `action.yml` runs `examples`, `drift` or `scaling` and passes the exit code on. `test.yml` runs `go vet` and `go test` on Linux and Windows. `action-selftest.yml` runs the Action on `testdata`. `docs/example-website-drift.yml` is an example for the website and does not run here |
 
 Main results:
 
@@ -56,6 +55,9 @@ Main results:
 - The EvaluationLog times in section 6 of `FINDINGS.md`, a single run: main was slower at every size, and from 100
   to 200 assessments main grew 7.2 times and v1.6.0 2.1 times.
 - `go test` passes in all 7 packages.
+- Both workflows passed on GitHub at commit b8d7e71, on `ubuntu-latest` and `windows-latest`: `test` and the
+  Action self-test. "Check the exit codes" printed `ok` for all four: `drift` outcome is failure, `drift` exit
+  code is 1, `examples` exit code is 0, `scaling` exit code is 0.
 - Triage of 20 surviving changes from the coverage run on main: 5 of the 20 are checked with the blocks in
   "Check it yourself" in `TRIAGE.md`. 4 are missing tests (cases 2, 16, 17 and 18: FAIL unchanged, PASS
   changed). 1 makes no difference (case 12: FAIL on both, because the rule is repeated at mappingdocument.cue
@@ -70,9 +72,6 @@ optional.
   choose values first.
 - **Most of the 332 surviving changes are not triaged.** `TRIAGE.md` looks at a sample of 20, and only 5 of
   those are checked by the author. The other 15 are guesses.
-- **The CI workflows and the Action have not run on GitHub.** They run after a push. Before that, the Action's
-  shell steps were only run on a Windows laptop, the workflows were only checked to be valid YAML, and
-  `go test` passed with Go 1.26.0 there. None of this is reproduced by the author yet.
 - **The Action does not do everything.** It runs only `examples`, `drift` and `scaling`, does not fetch a schema,
   does not comment on pull requests, has no release tag, and is not tried on macOS. `scaling` on shared CI
   machines can pass one run and fail the next when a ratio is near the threshold.
