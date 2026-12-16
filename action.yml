@@ -1,0 +1,117 @@
+name: gemara-check
+description: Check Gemara YAML documents against a Gemara CUE schema (examples, drift or scaling).
+
+inputs:
+  command:
+    description: "Which check to run: examples, drift or scaling."
+    required: true
+  path:
+    description: "examples and drift: the folder of YAML files. scaling: the schema folder to time."
+    required: true
+  schema:
+    description: "examples: the schema folder, such as a gemara checkout. Required for examples."
+    required: false
+    default: ""
+  from:
+    description: "drift: the older schema folder. Required for drift."
+    required: false
+    default: ""
+  to:
+    description: "drift: the newer schema folder. Required for drift."
+    required: false
+    default: ""
+  threshold:
+    description: "scaling: highest ratio of large time to small time. The command's default is 3."
+    required: false
+    default: ""
+  small:
+    description: "scaling: size of the small document. The command's default is 250."
+    required: false
+    default: ""
+  large:
+    description: "scaling: size of the large document. The command's default is 500."
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: "0 when the check passed, 1 when it found a problem, 2 when it could not run."
+    value: ${{ steps.check.outputs.exit-code }}
+
+runs:
+  using: composite
+  steps:
+    # The action's own folder, read here once so the next steps can use it in their settings.
+    - id: source
+      shell: bash
+      run: echo "dir=$GITHUB_ACTION_PATH" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/setup-go@v5
+      with:
+        go-version-file: ${{ steps.source.outputs.dir }}/go.mod
+        cache-dependency-path: ${{ steps.source.outputs.dir }}/go.sum
+
+    # Built from the action's own files, so the tool matches the ref in "uses:".
+    - id: build
+      shell: bash
+      run: |
+        bin="$RUNNER_TEMP/gemara-check"
+        if [ "$RUNNER_OS" = "Windows" ]; then bin="$bin.exe"; fi
+        go build -C "$GITHUB_ACTION_PATH" -o "$bin" ./cmd/gemara-check
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
+
+    # Inputs come in as environment variables, not pasted into the script, so a
+    # folder name cannot run as a command.
+    - id: check
+      shell: bash
+      env:
+        BIN: ${{ steps.build.outputs.bin }}
+        COMMAND: ${{ inputs.command }}
+        TARGET: ${{ inputs.path }}
+        SCHEMA: ${{ inputs.schema }}
+        FROM: ${{ inputs.from }}
+        TO: ${{ inputs.to }}
+        THRESHOLD: ${{ inputs.threshold }}
+        SMALL: ${{ inputs.small }}
+        LARGE: ${{ inputs.large }}
+      run: |
+        # An input the command does not use is ignored, with a warning.
+        # Called with pairs: input name, then its value.
+        ignored() {
+          while [ "$#" -gt 0 ]; do
+            if [ -n "$2" ]; then
+              echo "::warning::gemara-check $COMMAND does not use the $1 input. It is ignored."
+            fi
+            shift 2
+          done
+        }
+
+        args=("$COMMAND" "$TARGET")
+        case "$COMMAND" in
+          examples)
+            args+=(--schema "$SCHEMA")
+            ignored from "$FROM" to "$TO" threshold "$THRESHOLD" small "$SMALL" large "$LARGE"
+            ;;
+          drift)
+            args+=(--from "$FROM" --to "$TO")
+            ignored schema "$SCHEMA" threshold "$THRESHOLD" small "$SMALL" large "$LARGE"
+            ;;
+          scaling)
+            if [ -n "$SMALL" ]; then args+=(--small "$SMALL"); fi
+            if [ -n "$LARGE" ]; then args+=(--large "$LARGE"); fi
+            if [ -n "$THRESHOLD" ]; then args+=(--threshold "$THRESHOLD"); fi
+            ignored schema "$SCHEMA" from "$FROM" to "$TO"
+            ;;
+          *)
+            echo "::error::command must be examples, drift or scaling, not \"$COMMAND\""
+            echo "exit-code=2" >> "$GITHUB_OUTPUT"
+            exit 2
+            ;;
+        esac
+
+        # The exit code is passed on as it is, so a FAIL, a REGRESSED file or a
+        # ratio above the threshold fails the job.
+        code=0
+        "$BIN" "${args[@]}" || code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        exit "$code"
