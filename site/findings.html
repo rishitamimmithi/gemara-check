@@ -252,10 +252,19 @@
         <tr><td>main with the guard</td><td>0.15 s</td><td>0.26 s</td><td>0.23 s</td></tr>
       </table>
     </div>
-    <p>These times came from a Python script, <code>audit_scaling.py</code>. I ran it from the gemara folder, first on
-    main and then with the guard edited into <code>auditlog.cue</code>. The script is not in the gemara-check repo.
-    The guard is only in my own test copy, not in gemara main at 879a71c. The runs below do a similar check with a
-    command you can copy.</p>
+    <p>These times came from a Python script, <code>scripts/audit_scaling.py</code>. I ran it from the gemara folder,
+    first on main and then with the guard edited into <code>auditlog.cue</code>. The guard is only in my own test copy,
+    not in gemara main at 879a71c.</p>
+    <p>Both scripts in <code>scripts/</code> must be run from a gemara checkout, with <code>cue</code> (v0.15.4) on
+    PATH. To time the AuditLog at 50, 100 and 200 results:</p>
+<pre class="cmd"><code>cd C:\Users\rishi\gemara
+python C:\Users\rishi\gemara-check\scripts\audit_scaling.py</code></pre>
+    <p>It leaves three <code>audit_*.yaml</code> files in <code>scripts/</code>. They can be deleted.</p>
+    <p><code>scripts/scaling_ratio.py</code> compares two sizes of a GuidanceCatalog, a Policy, an EvaluationLog and an
+    AuditLog, and prints the ratio of the times:</p>
+<pre class="cmd"><code>cd C:\Users\rishi\gemara
+python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
+    <p>On main it can take several minutes. No table here comes from it.</p>
 
     <h3 id="growth-runs">Other runs</h3>
     <p><span class="badge no">Not yet reproduced by the author</span></p>

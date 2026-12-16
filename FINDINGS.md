@@ -324,9 +324,29 @@ Time to validate one AuditLog, in my runs:
 | main | 0.34 s | 1.93 s | 12.11 s |
 | main with the guard | 0.15 s | 0.26 s | 0.23 s |
 
-These times came from a Python script, `audit_scaling.py`. I ran it from the gemara folder, first on main and then
-with the guard edited into `auditlog.cue`. The script is not in this repo. The guard is only in my own test copy, not
-in gemara main at 879a71c.
+These times came from a Python script, `scripts/audit_scaling.py`. I ran it from the gemara folder, first on main and
+then with the guard edited into `auditlog.cue`. The guard is only in my own test copy, not in gemara main at 879a71c.
+
+Both scripts in `scripts/` must be run from a gemara checkout, with `cue` (v0.15.4) on PATH. To time the AuditLog at
+50, 100 and 200 results:
+
+```powershell
+cd C:\Users\rishi\gemara
+python C:\Users\rishi\gemara-check\scripts\audit_scaling.py
+```
+
+It leaves `audit_50.yaml`, `audit_100.yaml` and `audit_200.yaml` in `scripts/`. They can be deleted.
+
+`scripts/scaling_ratio.py` compares two sizes of a GuidanceCatalog, a Policy, an EvaluationLog and an AuditLog, and
+prints the ratio of the times:
+
+```powershell
+cd C:\Users\rishi\gemara
+python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py
+```
+
+On main it can take several minutes. No table here comes from it. It mentions `fixes-for-762.diff`, which is not in
+this repo.
 
 ### The same check with a command
 
