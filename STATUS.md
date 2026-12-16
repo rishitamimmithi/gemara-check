@@ -1,6 +1,10 @@
 # Status
 
-Last updated 2026-12-16. No issue or comment was posted on GitHub. The site and the `drift` and `scaling` commands are not pushed.
+Last updated 2026-12-16. No issue or comment was posted on GitHub as part of this work.
+
+- **The repo has no license yet.** It is public on GitHub, so this is the next thing to choose.
+- **The site is not published.** It only opens from the `site/` folder.
+- The work up to commit 2dbbda8 is pushed. The commits after it are not.
 
 ## Done
 
@@ -13,12 +17,28 @@ Last updated 2026-12-16. No issue or comment was posted on GitHub. The site and 
 | 5. `bench` command | Works and is tested. Timings are in `FINDINGS.md` |
 | 6. `drift` command | Works and is tested. Shows which files change from pass to fail between two schema versions. It does not show that either version is right |
 | 7. `scaling` command | Works and is tested. Shows how much longer a document of twice the size takes. It does not show which rule is slow |
+| 8. Site | Done. Plain HTML and CSS in `site/`, open `site\index.html`. A test fails if a command block, an output block or a number on the site is missing from the notes |
 
 Main results:
 
 - The website's policy and risk catalog examples pass on v1.6.0, the version they name, and fail on main.
 - On main, an EvaluationLog with 200 assessments took 10 to 25 seconds to validate. On v1.6.0 it took less than
   half a second.
+- On main, the evidence-ID reuse check makes a large AuditLog slow, the same as gemara issue #761. A guard that
+  skips IDs used only once fixed it in my runs: 12.11 s became 0.23 s with 200 results.
+
+## Reproduced by the author
+
+- `coverage` on gemara main (879a71c): 534 changes, 172 killed, 30 invalid, 332 survived. The 332 is an upper bound,
+  because `cue-excludes` is ignored.
+- `coverage` on the small sample repo: 11 changes, 3 killed, 1 invalid, 7 survived.
+- `examples` on `issue-28`: 4 `FAIL`, exit code 1. On `issue-28-fixed`: 3 `PASS`, exit code 0.
+- `drift` on `testdata\drift`: `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1.
+- `scaling` on v1.6.0: all ratios under 3, exit code 0.
+- The AuditLog cause and fix, with the times in section 7 of `FINDINGS.md`.
+- `go test` passes in all 7 packages. It can fail now and then, see "Known problem".
+
+Everything else is not yet reproduced by the author.
 
 ## Not done, and why
 
@@ -26,6 +46,9 @@ Main results:
   choose values first.
 - **The 332 surviving changes are not triaged.** It was not part of this work.
 - **The GitHub Action is not started.** It is a later milestone.
+- **The repo link on the site is a TODO.** It goes in the Source section of `site\about.html`.
+- **The exact command for my AuditLog guard times is not written down.** `FINDINGS.md` has a command for a similar
+  run, which I have not reproduced yet.
 
 ## Check my work
 
@@ -39,7 +62,8 @@ go test ./...
 go build ./cmd/gemara-check
 ```
 
-Expect `ok` for all 7 packages.
+Expect `ok` for all 7 packages. Sometimes `cmd/gemara-check` fails with `too quick to time`. Then run it again, see
+below.
 
 ```powershell
 .\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -105,6 +129,12 @@ Expect `534 changes: 172 killed, 30 invalid, 332 survived`.
 
 The commands for the website and the timings are in `FINDINGS.md`.
 
+## Known problem
+
+**The `scaling` tests in `cmd/gemara-check` sometimes fail.** They time a document of size 5, and Windows can measure
+that as 0 ms, so the command stops with `too quick to time`. In 10 runs of that package in a row, 3 failed. The tool
+is right to stop, but the tests need a larger `--small`. This is not fixed yet.
+
 ## What I was unsure about
 
 1. **`risks.yaml` from #28 fails with a YAML error, not a CUE error.** `DetectType` stops at the repeated key
@@ -116,7 +146,7 @@ The commands for the website and the timings are in `FINDINGS.md`.
 4. **The 7 `.old-url.yaml` files on the website show as `FAIL`.** They are not Gemara documents. I kept them in
    the results and explained them, because the tool has no way to skip files.
 5. **`coverage` ignores `cue-excludes`,** so some of the 332 could be noticed by gemara's own test.
-6. **The timings are from one laptop, with one document shape and other programs running.** They do not show
-   which rule is slow.
+6. **The timings are from one laptop, with a few made-up document shapes and other programs running.** Only the
+   AuditLog slowdown was traced to a rule.
 7. **`go.mod` says `go 1.26.0`,** the lowest version go-gemara allows. I only tested with 1.27.5.
-8. **The repo has no license yet.** I have to choose one before I publish it.
+8. **The repo has no license yet.** I still have to choose one.
