@@ -68,9 +68,17 @@
 
   <article class="card" id="website">
     <h2>3. Website guides and tutorials</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Question:</strong> do the website examples validate?</p>
-    <p><strong>Result:</strong> yes on v1.6.0. The policy and risk catalog examples fail on main. These files say
+    <p><strong>Result:</strong> the policy and risk catalog examples pass on v1.6.0 and fail on main. I checked both
+    by hand with <code>cue vet</code>.</p>
+    <p>The Risk Catalog guide is filed as
+    <a href="https://github.com/gemaraproj/website/issues/101">website issue #101</a>.
+    <a href="https://github.com/gemaraproj/website/issues/94">Website issue #94</a> already notes the Policy half.</p>
+
+    <h3 id="website-rest">All the website files</h3>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p>The rest of this card comes from runs of <code>gemara-check</code>. The real files say
     <code>gemara-version: "1.6.0"</code>, and they all pass on that version.</p>
     <div class="table-wrap">
       <table>

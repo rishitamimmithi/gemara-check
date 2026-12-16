@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-16. No issue or comment was posted on GitHub as part of this work.
+Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website issue #101.
 
 - **The repo has no license yet.** It is public on GitHub, so this is the next thing to choose.
 - **The site is not published.** It only opens from the `site/` folder.
@@ -33,6 +33,8 @@ Main results:
   because `cue-excludes` is ignored.
 - `coverage` on the small sample repo: 11 changes, 3 killed, 1 invalid, 7 survived.
 - `examples` on `issue-28`: 4 `FAIL`, exit code 1. On `issue-28-fixed`: 3 `PASS`, exit code 0.
+- The website's policy and risk catalog examples pass on v1.6.0 and fail on main, checked by hand with `cue vet`.
+  Filed as website issue #101 for the Risk Catalog guide. Website issue #94 already notes the Policy half.
 - `drift` on `testdata\drift`: `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1.
 - `scaling` on v1.6.0: all ratios under 3, exit code 0.
 - The AuditLog cause and fix, with the times in section 7 of `FINDINGS.md`.

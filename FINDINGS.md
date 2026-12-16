@@ -13,7 +13,7 @@ The last two columns mean different things:
 |---|---|---|---|---|
 | 1 | Does `coverage` match my known numbers on gemara main? | Yes, exactly | Yes | Yes, the totals |
 | 2 | Do the gemara examples validate? | Yes, on v1.6.0 and on main | Yes | Not yet |
-| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Not yet |
+| 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Yes for policy and risk catalog. Not yet for the rest |
 | 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Not yet |
 | 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes on v1.6.0. Not yet on main |
 | 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Not yet |
@@ -92,6 +92,11 @@ changes are not triaged. I do not know how many are missing tests.
 Both files pass on both versions.
 
 ## 3. Website guides and tutorials
+
+Reproduced by the author: `policy-example.yaml` and `risk-catalog-example.yaml` pass on v1.6.0 and fail on main. I
+checked both by hand with `cue vet`. The rest of this section is not yet reproduced by the author.
+
+The Risk Catalog guide is filed as gemaraproj/website issue #101. Website issue #94 already notes the Policy half.
 
 ### YAML files
 
