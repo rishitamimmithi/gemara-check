@@ -63,6 +63,15 @@
   <p><strong>Does not prove:</strong> that validation is fast, or which rule is slow. It tries only three made-up
   shapes, and a ratio near the threshold can go either way.</p>
 
+  <h2 id="action">The GitHub Action</h2>
+  <p>The repo is also a GitHub Action, so another project can run <code>examples</code>, <code>drift</code> or
+  <code>scaling</code> on every pull request. It builds the tool from source and passes the exit code on: a
+  <code>FAIL</code>, a <code>REGRESSED</code> file or a ratio above the threshold fails the job. There is an example
+  for the Gemara website that runs <code>drift</code> on its how-to guides, from the pinned version to main.</p>
+  <p><strong>Does not do:</strong> <code>coverage</code> or <code>bench</code>. It does not fetch a schema, so the
+  project checks out gemara itself. It does not comment on pull requests, it has no release tag yet, and it has
+  not run on GitHub yet. <code>scaling</code> on shared CI machines can pass one run and fail the next.</p>
+
   <h2 id="limits">What these findings do not prove</h2>
   <ul>
     <li>Everything ran on one laptop, and nobody other than the author has checked it.</li>
