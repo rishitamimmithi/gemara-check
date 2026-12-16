@@ -77,6 +77,89 @@ optional.
   machines can pass one run and fail the next when a ratio is near the threshold.
 - **The website example is not tried in the website repo.** It is in `docs/` only.
 
+## Use it on your own files
+
+`go install` works with the module path as it is. I tried it on 2026-12-16 and it built commit 7c4aaf8:
+
+```powershell
+go install github.com/rishitamimmithi/gemara-check/cmd/gemara-check@latest
+```
+
+The tool does not download a schema, so clone gemara at the versions you want to compare:
+
+```powershell
+git clone --branch v1.6.0 https://github.com/gemaraproj/gemara.git gemara-v1.6.0
+git clone https://github.com/gemaraproj/gemara.git gemara-main
+```
+
+Then point it at a folder of your own YAML documents:
+
+```powershell
+gemara-check examples .\my-documents --schema .\gemara-v1.6.0
+```
+
+```powershell
+gemara-check drift .\my-documents --from .\gemara-v1.6.0 --to .\gemara-main
+```
+
+```powershell
+gemara-check scaling .\gemara-main
+```
+
+I ran all three with a copy of `testdata\issue-28` as `my-documents`: `examples` gave 4 `FAIL` and exit code 1,
+`drift` gave 4 `SAME-FAIL` and exit code 0. `scaling` on v1.6.0 gave 3 ratios under 3 and exit code 0. On
+gemara main (879a71c) it gave ratios of 8.25, 9.11 and 7.35, all above the threshold, and exit code 1. That run
+took about 8 minutes. Single run.
+
+In CI, this is the workflow from `docs/example-website-drift.yml`, without its opening comments. It is written
+for the website repo, so `website/how-to` is the folder it checks:
+
+```yaml
+name: schema drift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The Gemara version the how-to guides name. Change it when the guides move.
+  GEMARA_PINNED: v1.6.0
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: website
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: ${{ env.GEMARA_PINNED }}
+          path: gemara-pinned
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: main
+          path: gemara-main
+
+      # Use a full commit SHA in place of @main, so a change to gemara-check
+      # cannot change this check without a pull request here.
+      - uses: rishitamimmithi/gemara-check@main
+        with:
+          command: drift
+          path: website/how-to
+          from: gemara-pinned
+          to: gemara-main
+```
+
+A `REGRESSED` file, one that passes on the pinned version and fails on main, fails the job. A file that fails
+on both is `SAME-FAIL` and does not.
+
 ## Check my work
 
 In Windows PowerShell:
