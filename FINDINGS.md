@@ -345,8 +345,8 @@ cd C:\Users\rishi\gemara
 python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py
 ```
 
-On main it can take several minutes. No table here comes from it. It mentions `fixes-for-762.diff`, which is not in
-this repo.
+On main it can take several minutes. No table here comes from it. It mentions `fixes-for-762.diff`, which is in
+`scripts/`. The diff changes `auditlog.cue`, `evaluationlog.cue`, `guidancecatalog.cue` and `policy.cue`.
 
 ### The same check with a command
 
