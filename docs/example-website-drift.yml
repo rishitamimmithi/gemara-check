@@ -1,0 +1,55 @@
+# An example, not used by this repo. A copy in gemaraproj/website, saved as
+# .github/workflows/schema-drift.yml, would check the how-to examples on every pull request.
+#
+# It checks every YAML file under how-to/ twice: against the Gemara version the guides
+# name, and against gemara main. A file that passes on the pinned version and fails on
+# main is printed as REGRESSED and fails the job.
+#
+# What to expect: in my run on website commit e6c8195 and gemara main 879a71c, the policy and risk catalog
+# examples passed on v1.6.0 and failed on main (website issues #94 and #101), so this job
+# would fail until those are fixed or the pin moves. The .old-url.yaml files are not Gemara
+# documents. They fail on both versions, show as SAME-FAIL and do not fail the job.
+#
+# gemara main changes on its own, so a pull request that does not touch how-to/ can
+# still fail here.
+
+name: schema drift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The Gemara version the how-to guides name. Change it when the guides move.
+  GEMARA_PINNED: v1.6.0
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: website
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: ${{ env.GEMARA_PINNED }}
+          path: gemara-pinned
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: main
+          path: gemara-main
+
+      # Use a full commit SHA in place of @main, so a change to gemara-check
+      # cannot change this check without a pull request here.
+      - uses: rishitamimmithi/gemara-check@main
+        with:
+          command: drift
+          path: website/how-to
+          from: gemara-pinned
+          to: gemara-main
