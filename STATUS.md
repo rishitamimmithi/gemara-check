@@ -49,8 +49,9 @@ Everything else is not yet reproduced by the author.
 - **The 332 surviving changes are not triaged.** It was not part of this work.
 - **The GitHub Action is not started.** It is a later milestone.
 - **The repo link on the site is a TODO.** It goes in the Source section of `site\about.html`.
-- **The exact command for my AuditLog guard times is not written down.** `FINDINGS.md` has a command for a similar
-  run, which I have not reproduced yet.
+- **The script behind my AuditLog guard times is not in this repo.** It is `audit_scaling.py`, run from the gemara
+  folder on main and then with the guard edited into `auditlog.cue`. `FINDINGS.md` has a `scaling` command for a
+  similar run, which I have not reproduced yet.
 
 ## Check my work
 

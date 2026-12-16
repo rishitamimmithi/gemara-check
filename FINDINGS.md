@@ -324,8 +324,9 @@ Time to validate one AuditLog, in my runs:
 | main | 0.34 s | 1.93 s | 12.11 s |
 | main with the guard | 0.15 s | 0.26 s | 0.23 s |
 
-The exact command for these runs is not written down here yet. The guard is only in my own test copy. It is not in
-gemara main at 879a71c.
+These times came from a Python script, `audit_scaling.py`. I ran it from the gemara folder, first on main and then
+with the guard edited into `auditlog.cue`. The script is not in this repo. The guard is only in my own test copy, not
+in gemara main at 879a71c.
 
 ### The same check with a command
 
