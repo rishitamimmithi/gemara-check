@@ -744,3 +744,424 @@ capabilities:
     description: Runs containers.
     group: infra
 ```
+
+## Check it yourself
+
+Five of the cases above, as PowerShell blocks. Each one can be pasted into the same window on its own.
+
+| Block | Case | File:line | Kind | Guess |
+|---|---|---|---|---|
+| case1 | 16 | auditlog.cue:109 | drop-hidden, role check on `responsible` | missing test |
+| case2 | 17 | riskcatalog.cue:57 | drop-hidden, role check on `consulted` | missing test |
+| case3 | 2 | controlcatalog.cue:45 | optional | missing test |
+| case4 | 18 | auditlog.cue:128 | open-enum | missing test |
+| case5 | 12 | mappingdocument.cue:49 | allow-empty | makes no difference |
+
+Each block does the same steps:
+
+1. It makes `$T\triage\caseN` fresh. It deletes only that folder, if it is there from an earlier paste.
+2. It copies `$T\gemara-main` twice, to `unchanged` and `changed`.
+3. In `changed` it applies the one change as a plain string replace. Then it prints the changed line with
+   `Select-String`. If the old text is not found, it prints `OLD TEXT NOT FOUND` and nothing is changed.
+4. It writes the example to `example.yaml`.
+5. It runs `cue vet -c -d '<definition>'` in each copy. `cue vet` prints nothing when a file passes, so each
+   run is followed by a PASS or FAIL line from its exit code.
+
+The files are read and written with `[IO.File]`, because `Set-Content` in Windows PowerShell 5.1 can change
+the file's encoding. Each old text was checked to appear exactly once in its file on `879a71c`.
+
+The two drop-hidden blocks write the change as `_name: ({"\(j)": ...}) | _`. That is the same as what
+`coverage` does: it wraps the hidden field's whole value, `{"\(j)": ...}`, in `( ) | _`.
+
+### case1: auditlog.cue:109, unknown role in `owner.responsible` (case 16)
+
+```powershell
+$T = "$env:TEMP\gemara-research"
+$C = "$T\triage\case1"
+if (Test-Path $C) { Remove-Item -Recurse -Force $C }
+New-Item -ItemType Directory -Force $C | Out-Null
+Copy-Item -Recurse "$T\gemara-main" "$C\unchanged"
+Copy-Item -Recurse "$T\gemara-main" "$C\changed"
+
+$file = "$C\changed\auditlog.cue"
+$old  = '_auditOwnerValidationResp: "\(j)": _validRoleIds & list.Contains(roleId)'
+$new  = '_auditOwnerValidationResp: ({"\(j)": _validRoleIds & list.Contains(roleId)}) | _'
+$text = [IO.File]::ReadAllText($file)
+if (-not $text.Contains($old)) { "OLD TEXT NOT FOUND" }
+[IO.File]::WriteAllText($file, $text.Replace($old, $new))
+Select-String -Path $file -SimpleMatch -Pattern $new
+
+[IO.File]::WriteAllText("$C\example.yaml", @'
+metadata:
+  id: audit-1
+  type: AuditLog
+  gemara-version: "1.1.0"
+  description: Tiny audit log
+  author:
+    id: me
+    name: Me
+    type: Human
+  mapping-references:
+    - id: sec-policy
+      title: Security policy
+      version: "1.0"
+target:
+  id: repo
+  name: Repo
+  type: Software
+stakeholders:
+  parties:
+    - id: auditor-1
+      name: Auditor One
+      type: Human
+  roles:
+    - id: auditor
+      title: Lead auditor
+owner:
+  responsible: [no-such-role]
+  accountable: [auditor]
+summary: Tiny audit.
+criteria:
+  - reference-id: sec-policy
+results:
+  - id: R-1
+    title: MFA verified
+    type: Strength
+    description: MFA is enforced.
+    criteria-reference:
+      reference-id: sec-policy
+      entries:
+        - reference-id: SP-1
+'@)
+
+Push-Location "$C\unchanged"
+"--- unchanged (expect FAIL) ---"
+cue vet -c -d '#AuditLog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+
+Push-Location "$C\changed"
+"--- changed (expect PASS) ---"
+cue vet -c -d '#AuditLog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+```
+
+In the quick run, the unchanged copy printed an error containing `does not satisfy list.Contains("no-such-role")`.
+
+### case2: riskcatalog.cue:57, unknown role in a risk's `owner.consulted` (case 17)
+
+The example is gemara's `test/test-data/good-risk-catalog-stakeholders.yaml` with `consulted: [affected]`
+changed to `[no-such-role]`.
+
+```powershell
+$T = "$env:TEMP\gemara-research"
+$C = "$T\triage\case2"
+if (Test-Path $C) { Remove-Item -Recurse -Force $C }
+New-Item -ItemType Directory -Force $C | Out-Null
+Copy-Item -Recurse "$T\gemara-main" "$C\unchanged"
+Copy-Item -Recurse "$T\gemara-main" "$C\changed"
+
+$file = "$C\changed\riskcatalog.cue"
+$old  = '_riskOwnerValidationCons: "\(i)_\(j)": _validRoleIds & list.Contains(roleId)'
+$new  = '_riskOwnerValidationCons: ({"\(i)_\(j)": _validRoleIds & list.Contains(roleId)}) | _'
+$text = [IO.File]::ReadAllText($file)
+if (-not $text.Contains($old)) { "OLD TEXT NOT FOUND" }
+[IO.File]::WriteAllText($file, $text.Replace($old, $new))
+Select-String -Path $file -SimpleMatch -Pattern $new
+
+[IO.File]::WriteAllText("$C\example.yaml", @'
+metadata:
+  id: ISO-42001-AI-RISK-CATALOG
+  type: RiskCatalog
+  gemara-version: "1.1.0"
+  version: "1.0.0"
+  description: Example AI Risk Catalog showcasing ISO 42001 Stakeholder and Role Assignments
+  author:
+    id: ai-governance-team
+    name: AI Governance Team
+    type: Human
+
+title: AI Governance Risk Catalog (ISO 42001)
+
+groups:
+  - id: CAT-AI-ETHICS
+    title: AI Ethics and Fairness
+    description: Risks related to bias, discrimination, and model unfairness
+    appetite: Minimal
+
+stakeholders:
+  parties:
+    - id: ai-governance-office
+      name: AI Governance Office
+      type: Group
+      contact:
+        name: Chief AI Ethics Officer
+        email: ethics@example.org
+    - id: portfolio-managers
+      name: Portfolio Managers
+      type: Group
+    - id: regulator-fca
+      name: Financial Conduct Authority
+      type: Group
+      uri: https://www.fca.org.uk
+  roles:
+    - id: accountable
+      title: Accountable
+      description: Ultimately answerable for correct risk oversight
+    - id: responsible
+      title: Responsible
+      description: Operational team executing mitigations
+    - id: affected
+      title: Affected
+      description: Interested party impacted by model behavior or decisions
+    - id: regulator
+      title: Regulator
+      description: Supervisory body exercising regulatory oversight
+  assignments:
+    - role-id: accountable
+      party-ids: [ai-governance-office]
+    - role-id: responsible
+      party-ids: [ai-governance-office]
+    - role-id: affected
+      party-ids: [portfolio-managers]
+    - role-id: regulator
+      party-ids: [regulator-fca]
+
+risks:
+  - id: RISK-MODEL-BIAS
+    title: Unintended Algorithmic Bias in Portfolio Decisions
+    description: Model predictions systematically disfavor certain demographic segments.
+    group: CAT-AI-ETHICS
+    severity: High
+    owner:
+      responsible:
+        - responsible
+      accountable:
+        - accountable
+      consulted:
+        - no-such-role
+      informed:
+        - regulator
+    impact: Regulatory penalties, reputational damage, and unfair customer outcomes.
+'@)
+
+Push-Location "$C\unchanged"
+"--- unchanged (expect FAIL) ---"
+cue vet -c -d '#RiskCatalog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+
+Push-Location "$C\changed"
+"--- changed (expect PASS) ---"
+cue vet -c -d '#RiskCatalog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+```
+
+In the quick run, the unchanged copy printed an error containing `does not satisfy list.Contains("no-such-role")`.
+
+### case3: controlcatalog.cue:45, control with no title (case 2, optional)
+
+```powershell
+$T = "$env:TEMP\gemara-research"
+$C = "$T\triage\case3"
+if (Test-Path $C) { Remove-Item -Recurse -Force $C }
+New-Item -ItemType Directory -Force $C | Out-Null
+Copy-Item -Recurse "$T\gemara-main" "$C\unchanged"
+Copy-Item -Recurse "$T\gemara-main" "$C\changed"
+
+$file = "$C\changed\controlcatalog.cue"
+$old  = 'title: string'
+$new  = 'title?: string'
+$text = [IO.File]::ReadAllText($file)
+if (-not $text.Contains($old)) { "OLD TEXT NOT FOUND" }
+[IO.File]::WriteAllText($file, $text.Replace($old, $new))
+Select-String -Path $file -SimpleMatch -Pattern $new
+
+[IO.File]::WriteAllText("$C\example.yaml", @'
+metadata:
+  id: cc-1
+  type: ControlCatalog
+  gemara-version: "1.1.0"
+  description: Tiny control catalog
+  author:
+    id: me
+    name: Me
+    type: Human
+  applicability-groups:
+    - id: prod
+      title: Production
+      description: Production.
+title: Tiny control catalog
+groups:
+  - id: dp
+    title: Data protection
+    description: Data protection.
+controls:
+  - id: C-1
+    group: dp
+    objective: Stored data is encrypted.
+    assessment-requirements:
+      - id: C-1.AR1
+        text: The system MUST encrypt data at rest.
+        applicability: [prod]
+'@)
+
+Push-Location "$C\unchanged"
+"--- unchanged (expect FAIL) ---"
+cue vet -c -d '#ControlCatalog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+
+Push-Location "$C\changed"
+"--- changed (expect PASS) ---"
+cue vet -c -d '#ControlCatalog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+```
+
+In the quick run, the unchanged copy printed `controls.0.title: incomplete value string`.
+
+### case4: auditlog.cue:128, audit result with an unknown type (case 18, open-enum)
+
+```powershell
+$T = "$env:TEMP\gemara-research"
+$C = "$T\triage\case4"
+if (Test-Path $C) { Remove-Item -Recurse -Force $C }
+New-Item -ItemType Directory -Force $C | Out-Null
+Copy-Item -Recurse "$T\gemara-main" "$C\unchanged"
+Copy-Item -Recurse "$T\gemara-main" "$C\changed"
+
+$file = "$C\changed\auditlog.cue"
+$old  = '#ResultType: "Gap" | "Finding" | "Observation" | "Strength"'
+$new  = '#ResultType: string'
+$text = [IO.File]::ReadAllText($file)
+if (-not $text.Contains($old)) { "OLD TEXT NOT FOUND" }
+[IO.File]::WriteAllText($file, $text.Replace($old, $new))
+Select-String -Path $file -SimpleMatch -Pattern $new
+
+[IO.File]::WriteAllText("$C\example.yaml", @'
+metadata:
+  id: audit-1
+  type: AuditLog
+  gemara-version: "1.1.0"
+  description: Tiny audit log
+  author:
+    id: me
+    name: Me
+    type: Human
+  mapping-references:
+    - id: sec-policy
+      title: Security policy
+      version: "1.0"
+target:
+  id: repo
+  name: Repo
+  type: Software
+stakeholders:
+  parties:
+    - id: auditor-1
+      name: Auditor One
+      type: Human
+  roles:
+    - id: auditor
+      title: Lead auditor
+owner:
+  responsible: [auditor]
+  accountable: [auditor]
+summary: Tiny audit.
+criteria:
+  - reference-id: sec-policy
+results:
+  - id: R-1
+    title: MFA verified
+    type: Excellent
+    description: MFA is enforced.
+    criteria-reference:
+      reference-id: sec-policy
+      entries:
+        - reference-id: SP-1
+'@)
+
+Push-Location "$C\unchanged"
+"--- unchanged (expect FAIL) ---"
+cue vet -c -d '#AuditLog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+
+Push-Location "$C\changed"
+"--- changed (expect PASS) ---"
+cue vet -c -d '#AuditLog' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+```
+
+In the quick run, the unchanged copy printed `results.0.type: conflicting values "Finding" and "Excellent"`.
+
+### case5: mappingdocument.cue:49, empty targets list (case 12, makes no difference)
+
+Here both runs should fail. Line 83 (`targets?: [#MappingTarget, ...#MappingTarget]`) still forbids an empty
+list. If the changed copy passes, the guess for case 12 is wrong.
+
+```powershell
+$T = "$env:TEMP\gemara-research"
+$C = "$T\triage\case5"
+if (Test-Path $C) { Remove-Item -Recurse -Force $C }
+New-Item -ItemType Directory -Force $C | Out-Null
+Copy-Item -Recurse "$T\gemara-main" "$C\unchanged"
+Copy-Item -Recurse "$T\gemara-main" "$C\changed"
+
+$file = "$C\changed\mappingdocument.cue"
+$old  = 'targets: [#MappingTarget, ...#MappingTarget]'
+$new  = 'targets: [...#MappingTarget]'
+$text = [IO.File]::ReadAllText($file)
+if (-not $text.Contains($old)) { "OLD TEXT NOT FOUND" }
+[IO.File]::WriteAllText($file, $text.Replace($old, $new))
+Select-String -Path $file -SimpleMatch -Pattern $new
+
+[IO.File]::WriteAllText("$C\example.yaml", @'
+title: Tiny mapping
+metadata:
+  id: map-1
+  type: MappingDocument
+  gemara-version: "1.1.0"
+  description: Tiny mapping
+  author:
+    id: me
+    name: Me
+    type: Human
+  mapping-references:
+    - id: SRC
+      title: Source
+      version: "1.0"
+    - id: TGT
+      title: Target
+      version: "1.0"
+source-reference:
+  reference-id: SRC
+  entry-type: Control
+target-reference:
+  reference-id: TGT
+  entry-type: Guideline
+mappings:
+  - id: m1
+    source: S1
+    relationship: implements
+    targets: []
+'@)
+
+Push-Location "$C\unchanged"
+"--- unchanged (expect FAIL) ---"
+cue vet -c -d '#MappingDocument' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+
+Push-Location "$C\changed"
+"--- changed (expect FAIL too) ---"
+cue vet -c -d '#MappingDocument' . "$C\example.yaml"
+if ($LASTEXITCODE -eq 0) { "PASS" } else { "FAIL" }
+Pop-Location
+```
+
+In the quick run, both copies printed `mappings.0.targets: incompatible list lengths`.
