@@ -45,6 +45,7 @@ func TestCommands(t *testing.T) {
 		{"drift missing schema", []string{"drift", testdata + "good", "--from", testSchema, "--to", "nowhere"}, exitError, "load schema from nowhere"},
 		// The thresholds are far from any real ratio, so the exit code is the same on every computer.
 		{"scaling under threshold", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "| AuditLog with evidence | "},
+		{"scaling long list", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "| EvaluationLog with one long evidence list | "},
 		{"scaling above threshold", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e-9"}, exitFail, "above threshold"},
 		{"scaling caveat", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "timings come from one machine"},
 		{"scaling sizes in the wrong order", []string{"scaling", testSchema, "--small", "10", "--large", "5"}, exitError, "--large must be above --small"},

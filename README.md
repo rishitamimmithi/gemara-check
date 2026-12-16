@@ -133,6 +133,7 @@ the two times. These are also the default sizes and threshold.
 |---|---|
 | EvaluationLog with evidence | assessments, two evidence items each (the shape `bench` uses) |
 | AuditLog with evidence | audit results, two evidence items each |
+| EvaluationLog with one long evidence list | evidence items, all in one assessment |
 
 Each time is the middle of 3 runs. If the first run takes more than 20 seconds, that one run is used and the
 table says `(1 run)`. Twice the size gives a ratio near 2 when the time grows with the document.
@@ -143,7 +144,7 @@ What it does not prove:
 
 - A ratio under the threshold does not mean validation is fast. It only compares two sizes.
 - A high ratio does not say which rule is slow.
-- Only these two shapes are tried. Another document could be much slower.
+- Only these three shapes are tried. Another document could be much slower.
 - Timings come from one machine and change from run to run. A ratio near the threshold can go either way.
 - At small sizes a ratio means little, because a few milliseconds cannot be timed well.
 - Only validation is timed. In a whole command run, program startup dominates at small sizes.

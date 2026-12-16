@@ -1,6 +1,6 @@
 # Status
 
-Last updated 2026-12-16. Nothing was pushed, and nothing was posted on GitHub.
+Last updated 2026-12-16. No issue or comment was posted on GitHub. The site and the `drift` and `scaling` commands are not pushed.
 
 ## Done
 
@@ -88,7 +88,7 @@ Expect one each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, then `1`.
 $LASTEXITCODE
 ```
 
-Expect 2 rows with ratios under 3, then `0`. The times are different on every run, and a busy computer can
+Expect 3 rows with ratios under 3, then `0`. The times are different on every run, and a busy computer can
 change the ratios.
 
 The full coverage run takes 3 to 4 minutes. It uses a copy, so the gemara folder is not touched:

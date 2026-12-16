@@ -16,14 +16,20 @@ func TestShapesAreValid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// How many evidence items each shape has at size 3.
+	evidence := map[string]int{
+		"EvaluationLog with evidence":               6,
+		"AuditLog with evidence":                    6,
+		"EvaluationLog with one long evidence list": 3,
+	}
 	for _, shape := range Shapes {
 		t.Run(shape.Name, func(t *testing.T) {
 			document := shape.Document(3)
 			if err := yaml.Validate(document, value.LookupPath(cue.ParsePath(shape.Definition))); err != nil {
 				t.Errorf("not valid: %v", err)
 			}
-			if got := strings.Count(string(document), "- id: EV-"); got != 6 {
-				t.Errorf("%d evidence items, want 6", got)
+			if got := strings.Count(string(document), "- id: EV-"); got != evidence[shape.Name] {
+				t.Errorf("%d evidence items, want %d", got, evidence[shape.Name])
 			}
 		})
 	}

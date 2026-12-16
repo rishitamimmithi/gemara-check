@@ -1,6 +1,7 @@
 package bench
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 )
@@ -17,6 +18,25 @@ type Shape struct {
 var Shapes = []Shape{
 	{Name: "EvaluationLog with evidence", Definition: "#EvaluationLog", Items: "assessments", Document: evaluationLog},
 	{Name: "AuditLog with evidence", Definition: "#AuditLog", Items: "results", Document: auditLog},
+	{Name: "EvaluationLog with one long evidence list", Definition: "#EvaluationLog", Items: "evidence items", Document: longEvidenceList},
+}
+
+// longEvidenceList returns a valid EvaluationLog with one assessment that has
+// the given number of evidence items, all with different ids.
+func longEvidenceList(items int) []byte {
+	// Everything up to the evidence list is the same as in evaluationLog.
+	start, _, _ := bytes.Cut(evaluationLog(1), []byte("        evidence:\n"))
+	out := bytes.NewBuffer(start)
+	out.WriteString("        evidence:\n")
+	for i := range items {
+		fmt.Fprintf(out, `          - id: EV-%d
+            type: api-response
+            collected-at: 2026-01-01T00:00:00Z
+            source:
+              reference-id: API
+`, i)
+	}
+	return out.Bytes()
 }
 
 // auditLog returns a valid AuditLog with the given number of results. Each
