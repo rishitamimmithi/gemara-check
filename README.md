@@ -181,4 +181,7 @@ go test ./...
 - `bench` tests only one document shape, and only EvaluationLogs that are valid on both versions.
 - There is no GitHub Action yet.
 
-`testdata/schema-v1.6.0` is an unchanged copy of the Gemara v1.6.0 schema, with its Apache 2.0 license.
+## License
+
+My code is under the MIT license, see `LICENSE`. `testdata/schema-v1.6.0` is copied unchanged from
+gemaraproj/gemara v1.6.0 and stays under Apache-2.0, see `testdata/schema-v1.6.0/LICENSE`.

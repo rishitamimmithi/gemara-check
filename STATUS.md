@@ -2,7 +2,8 @@
 
 Last updated 2026-12-16. The Risk Catalog result is filed as gemaraproj/website issue #101.
 
-- **The repo has no license yet.** It is public on GitHub, so this is the next thing to choose.
+- My code is under the MIT license. `testdata/schema-v1.6.0` is copied unchanged from gemaraproj/gemara v1.6.0 and
+  stays under Apache-2.0.
 - **The site is not published.** It only opens from the `site/` folder.
 - The work up to commit 2dbbda8 is pushed. The commits after it are not.
 
@@ -142,4 +143,3 @@ The commands for the website and the timings are in `FINDINGS.md`.
 6. **The timings are from one laptop, with a few made-up document shapes and other programs running.** Only the
    AuditLog slowdown was traced to a rule.
 7. **`go.mod` says `go 1.26.0`,** the lowest version go-gemara allows. I only tested with 1.27.5.
-8. **The repo has no license yet.** I still have to choose one.
