@@ -18,7 +18,9 @@
   <h1>How to check</h1>
   <p>All commands are for Windows PowerShell. Click a command block to select all of it, then press Ctrl+C.</p>
   <ul>
-    <li>You need Go 1.26 or newer, and the gemara-check source code.</li>
+    <li>You need Go 1.26 or newer, and the source code from <a href="https://github.com/rishitamimmithi/gemara-check">github.com/rishitamimmithi/gemara-check</a>.</li>
+    <li>If <code>drift</code> or <code>scaling</code> is an unknown command, your copy of the code is older
+    than these pages.</li>
     <li>Paths that start with <code>C:\Users\rishi</code> are my folders. Change them to yours.</li>
     <li>Some commands need your own clones of gemara and gemara-ai.</li>
     <li>Run the commands from the gemara-check folder, after building the tool.</li>
@@ -32,7 +34,7 @@ git log --oneline
 go vet ./...
 go test ./...
 go build ./cmd/gemara-check</code></pre>
-  <p>Expect <code>ok</code> for all 5 packages.</p>
+  <p>Expect <code>ok</code> for all 7 packages.</p>
 
   <h2 id="examples">Good and bad sample files</h2>
 <pre class="cmd"><code>.\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -59,6 +61,18 @@ $LASTEXITCODE</code></pre>
   <h2 id="bench-quick">Quick bench run</h2>
 <pre class="cmd"><code>.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare .\testdata\schema-v1.6.0 --sizes "10,20"</code></pre>
   <p>Expect 4 rows. The times are different on every run.</p>
+
+  <h2 id="drift">The drift command</h2>
+<pre class="cmd"><code>.\gemara-check.exe drift .\testdata\drift\examples --from .\testdata\drift\from --to .\testdata\drift\to
+$LASTEXITCODE</code></pre>
+  <p>Expect one each of <code>FIXED</code>, <code>REGRESSED</code>, <code>SAME-FAIL</code> and
+  <code>SAME-PASS</code>, then <code>1</code>.</p>
+
+  <h2 id="scaling-quick">The scaling command</h2>
+<pre class="cmd"><code>.\gemara-check.exe scaling .\testdata\schema-v1.6.0
+$LASTEXITCODE</code></pre>
+  <p>Expect 3 rows with ratios under 3, then <code>0</code>. The times are different on every run, and a busy
+  computer can change the ratios.</p>
 
   <h2 id="coverage">Full coverage run on gemara main</h2>
   <p>This takes 3 to 4 minutes. It uses a copy, so the gemara folder is not touched.</p>
@@ -122,6 +136,11 @@ foreach ($s in $snippets) {
   <p>Expect all 8 to pass on v1.6.0. On main expect 6 to pass, with <code>policy.yaml</code> and
   <code>risk-catalog.yaml</code> failing.</p>
 
+  <h3>Both versions in one run</h3>
+<pre class="cmd"><code>.\gemara-check.exe drift "$T\website\how-to" --from .\testdata\schema-v1.6.0 --to "$T\gemara-main"</code></pre>
+  <p>Expect <code>REGRESSED</code> for <code>policy-example.yaml</code> and
+  <code>risk-catalog-example.yaml</code>.</p>
+
   <h3>Second check with the <code>cue</code> tool</h3>
   <p>This needs the <code>cue</code> tool (v0.15.4). This is one example, run from the folder
   <code>$T\gemara-main</code>:</p>
@@ -131,12 +150,22 @@ foreach ($s in $snippets) {
 <pre class="cmd"><code>.\gemara-check.exe examples "$T\gemara-ai\skills" --schema .\testdata\schema-v1.6.0</code></pre>
   <p>Expect <code>error: no YAML files found in $T\gemara-ai\skills</code>.</p>
 
+  <h2 id="issue-28-main">Fixed #28 documents, on main</h2>
+<pre class="cmd"><code>.\gemara-check.exe drift .\testdata\issue-28-fixed --from .\testdata\schema-v1.6.0 --to "$T\gemara-main"</code></pre>
+  <p>Expect all 3 files to be <code>REGRESSED</code>.</p>
+
   <h2 id="timing">Validation time for an EvaluationLog</h2>
   <p>Runs 1 and 2:</p>
 <pre class="cmd"><code>.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare "$T\gemara-main" --sizes "25,50,100,200"</code></pre>
   <p>Run 3, with main first:</p>
 <pre class="cmd"><code>.\gemara-check.exe bench "$T\gemara-main" --compare .\testdata\schema-v1.6.0 --sizes "25,50,100,200"</code></pre>
   <p>The times are different on every run and on every computer.</p>
+
+  <h2 id="growth">How validation time grows with document size</h2>
+  <p>These need the setup block above.</p>
+<pre class="cmd"><code>.\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
+.\gemara-check.exe scaling .\testdata\schema-v1.6.0 --small 50 --large 100</code></pre>
+  <p>The times and ratios are different on every run and on every computer.</p>
 </main>
 </body>
 </html>

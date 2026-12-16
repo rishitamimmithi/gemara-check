@@ -169,6 +169,15 @@ foreach ($s in $snippets) {
 All 8 pass on v1.6.0. On main 6 pass, and `policy.yaml` and `risk-catalog.yaml` fail. Their raw errors are
 the same as the two above. The other YAML blocks in the pages are parts of documents, so I did not check them.
 
+### Both versions in one run
+
+```powershell
+.\gemara-check.exe drift "$T\website\how-to" --from .\testdata\schema-v1.6.0 --to "$T\gemara-main"
+```
+
+`policy\policy-example.yaml` and `risk-catalog\risk-catalog-example.yaml` are `REGRESSED`, the other 5 real
+files are `SAME-PASS` and the 7 `.old-url.yaml` files are `SAME-FAIL`.
+
 ### Second check
 
 I also ran the normal `cue` tool (v0.15.4) on the 7 real files and the 8 copied documents, on both versions.
@@ -211,6 +220,12 @@ All unfixed documents fail, all fixed ones pass. First line of each error:
 
 On main, the fixed documents fail too, with
 `#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}`.
+
+```powershell
+.\gemara-check.exe drift .\testdata\issue-28-fixed --from .\testdata\schema-v1.6.0 --to "$T\gemara-main"
+```
+
+All 3 files are `REGRESSED`, each with this error.
 
 ## 6. Validation time for an EvaluationLog
 

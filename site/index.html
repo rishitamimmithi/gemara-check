@@ -21,6 +21,7 @@
   Gemara schema, finds schema rules that no fixture test protects, and times validation on two schema versions.</p>
   <p>This site lists what it found, so that you can check each result yourself. All runs were done on 2026-12-16
   on one laptop. Nobody else has checked these yet.</p>
+  <p>Source code: <a href="https://github.com/rishitamimmithi/gemara-check">github.com/rishitamimmithi/gemara-check</a></p>
 
   <h2>Results</h2>
   <div class="table-wrap">
@@ -70,7 +71,7 @@
       </tr>
       <tr>
         <td><a href="findings.html#tests">The tool's own tests</a></td>
-        <td><code>go test</code> passes in all 5 packages.</td>
+        <td><code>go test</code> passes in all 5 packages, before <code>drift</code> and <code>scaling</code> were added.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
     </table>

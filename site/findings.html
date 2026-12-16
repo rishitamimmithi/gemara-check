@@ -115,6 +115,9 @@
     <p>I also ran the normal <code>cue</code> tool (v0.15.4) on the 7 real files and the 8 copied documents, on
     both versions. It agreed on pass or fail in all 30 cases. Both use the same CUE code, so this checks my tool
     and not CUE itself.</p>
+    <p>The <code>drift</code> command shows the same on both versions in one run: the policy and risk catalog
+    examples are <code>REGRESSED</code>, the other 5 real files are <code>SAME-PASS</code> and the 7
+    <code>.old-url.yaml</code> files are <code>SAME-FAIL</code>.</p>
     <p><a href="how-to-check.html#website">How to check this</a></p>
   </article>
 
@@ -154,8 +157,8 @@
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Result:</strong> on main, the fixed documents fail too, with:</p>
 <pre><code>#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}</code></pre>
-    <p>No command for this run is recorded in the project notes. The other commands for these documents use
-    v1.6.0.</p>
+    <p>With the <code>drift</code> command, all 3 files are <code>REGRESSED</code>.</p>
+    <p><a href="how-to-check.html#issue-28-main">How to check this</a></p>
   </article>
 
   <article class="card" id="timing">
@@ -232,7 +235,10 @@
   <article class="card" id="tests">
     <h2>The tool's own tests</h2>
     <p><span class="badge yes">Reproduced by the author</span></p>
-    <p><strong>Result:</strong> <code>go test ./...</code> passes, with <code>ok</code> for all 5 packages.</p>
+    <p><strong>Result:</strong> <code>go test ./...</code> passes, with <code>ok</code> for all 5 packages.
+    This was before the <code>drift</code> and <code>scaling</code> commands were added.</p>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p>With those two commands there are 7 packages, and all 7 should give <code>ok</code>.</p>
     <p><a href="how-to-check.html#build">How to check this</a></p>
   </article>
 </main>
