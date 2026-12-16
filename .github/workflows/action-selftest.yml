@@ -1,0 +1,68 @@
+name: action self-test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # One file regresses here on purpose, so this step has to fail with exit code 1.
+      - id: drift
+        uses: ./
+        continue-on-error: true
+        with:
+          command: drift
+          path: testdata/drift/examples
+          from: testdata/drift/from
+          to: testdata/drift/to
+
+      - id: examples
+        uses: ./
+        with:
+          command: examples
+          path: testdata/issue-28-fixed
+          schema: testdata/schema-v1.6.0
+
+      # Small sizes and a threshold no ratio can reach, so the result is the same on every machine.
+      - id: scaling
+        uses: ./
+        with:
+          command: scaling
+          path: testdata/schema-v1.6.0
+          small: "100"
+          large: "101"
+          threshold: "1e9"
+
+      - name: Check the exit codes
+        shell: bash
+        env:
+          DRIFT_OUTCOME: ${{ steps.drift.outcome }}
+          DRIFT_CODE: ${{ steps.drift.outputs.exit-code }}
+          EXAMPLES_CODE: ${{ steps.examples.outputs.exit-code }}
+          SCALING_CODE: ${{ steps.scaling.outputs.exit-code }}
+        run: |
+          ok=true
+          check() {
+            if [ "$2" = "$3" ]; then
+              echo "ok: $1 is $3"
+            else
+              echo "::error::$1 is \"$2\", want \"$3\""
+              ok=false
+            fi
+          }
+          check "drift outcome" "$DRIFT_OUTCOME" failure
+          check "drift exit code" "$DRIFT_CODE" 1
+          check "examples exit code" "$EXAMPLES_CODE" 0
+          check "scaling exit code" "$SCALING_CODE" 0
+          "$ok"
