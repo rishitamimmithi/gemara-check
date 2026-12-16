@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemara-check: catch broken Gemara examples and slow schema rules in CI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Pages">
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="index.html#use-it">Use it</a>
+    <a href="case-study.html">Case study</a>
+    <a href="how-to-check.html">How to check</a>
+    <a href="about.html">About</a>
+  </nav>
+</header>
+<main>
+  <h1>Catch broken Gemara examples and slow schema rules in CI</h1>
+  <p class="lead"><code>gemara-check</code> checks <a href="https://github.com/gemaraproj/gemara">Gemara</a>
+  YAML documents against the Gemara CUE schema. It is for people who maintain Gemara documents, or a repo with
+  examples that have to keep working as the schema changes. If Gemara is new to you, start with
+  <a href="about.html">About</a>.</p>
+  <p class="links">
+    <a href="https://github.com/rishitamimmithi/gemara-check/actions/workflows/test.yml"><img
+    src="https://github.com/rishitamimmithi/gemara-check/actions/workflows/test.yml/badge.svg"
+    alt="test workflow status"></a>
+    <a href="https://github.com/rishitamimmithi/gemara-check">Source on GitHub</a>
+    <a href="https://github.com/rishitamimmithi/gemara-check/blob/main/LICENSE">MIT license</a>
+  </p>
+
+  <h2>What it catches</h2>
+  <div class="cards">
+    <section class="card">
+      <h3><code>drift</code>: examples that break on a new schema version</h3>
+      <p>It checks each file on two schema versions and prints <code>REGRESSED</code> for a file that passed on
+      the old one and fails on the new one.</p>
+      <p><strong>Real example:</strong> the Gemara website's policy and risk catalog examples pass on v1.6.0 and
+      fail on gemara main. Run on each pull request, it would have caught gemaraproj/website #101.</p>
+      <p><a href="case-study.html#drift">See it in the case study</a></p>
+    </section>
+    <section class="card">
+      <h3><code>scaling</code>: validation that slows down as documents grow</h3>
+      <p>It times validation at two document sizes and fails when twice the size takes more than 3 times as
+      long.</p>
+      <p><strong>Real example:</strong> on gemara main, an AuditLog with 200 results took 12.11 s to validate,
+      because of the evidence-ID reuse check. With a guard it took 0.23 s. It would have caught the slowdown in
+      gemara #761.</p>
+      <p><a href="case-study.html#scaling">See it in the case study</a></p>
+    </section>
+    <section class="card">
+      <h3><code>examples</code>: YAML files that do not match the schema</h3>
+      <p>It checks every YAML file in a folder against one schema version and prints <code>PASS</code> or
+      <code>FAIL</code> with the CUE error.</p>
+      <p><strong>Real example:</strong> the filled-in <code>gemara-policy</code> templates from gemara-ai issue #28
+      give 4 <code>FAIL</code> on v1.6.0. The fixed ones give 3 <code>PASS</code>.</p>
+      <p><a href="case-study.html#examples">See it in the case study</a></p>
+    </section>
+  </div>
+
+  <h2 id="use-it">Use it in CI</h2>
+  <p>This GitHub Actions workflow is the example from
+  <a href="https://github.com/rishitamimmithi/gemara-check/blob/main/docs/example-website-drift.yml"><code>docs/example-website-drift.yml</code></a>.
+  It was written for the Gemara website, so change <code>website/how-to</code> to your own folder of YAML
+  documents, and <code>GEMARA_PINNED</code> to the version your documents follow.</p>
+  <pre><code>name: schema drift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The Gemara version the how-to guides name. Change it when the guides move.
+  GEMARA_PINNED: v1.6.0
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: website
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: ${{ env.GEMARA_PINNED }}
+          path: gemara-pinned
+
+      - uses: actions/checkout@v4
+        with:
+          repository: gemaraproj/gemara
+          ref: main
+          path: gemara-main
+
+      # Use a full commit SHA in place of @main, so a change to gemara-check
+      # cannot change this check without a pull request here.
+      - uses: rishitamimmithi/gemara-check@main
+        with:
+          command: drift
+          path: website/how-to
+          from: gemara-pinned
+          to: gemara-main</code></pre>
+  <p><strong>What fails the job:</strong> a <code>REGRESSED</code> file, one that passes on the pinned version and
+  fails on main. A file that fails on both is <code>SAME-FAIL</code> and does not.</p>
+  <p>The Action can also run <code>examples</code> or <code>scaling</code>. The inputs are listed in the
+  <a href="https://github.com/rishitamimmithi/gemara-check#readme">README</a>.</p>
+
+  <h2 id="run-locally">Run it locally</h2>
+  <p>Install it with Go:</p>
+  <pre class="cmd"><code>go install github.com/rishitamimmithi/gemara-check/cmd/gemara-check@latest</code></pre>
+  <p>It does not download a schema, so clone gemara at the versions you want:</p>
+  <pre class="cmd"><code>git clone --branch v1.6.0 https://github.com/gemaraproj/gemara.git gemara-v1.6.0
+git clone https://github.com/gemaraproj/gemara.git gemara-main</code></pre>
+  <p>Check a folder of your own documents against one version:</p>
+  <pre class="cmd"><code>gemara-check examples .\my-documents --schema .\gemara-v1.6.0</code></pre>
+  <p>Show which files change from pass to fail between two versions:</p>
+  <pre class="cmd"><code>gemara-check drift .\my-documents --from .\gemara-v1.6.0 --to .\gemara-main</code></pre>
+  <p>Check whether validation time grows much faster than the document. On gemara main this takes several
+  minutes:</p>
+  <pre class="cmd"><code>gemara-check scaling .\gemara-main</code></pre>
+  <p>Each one exits with <code>1</code> when it finds a problem, so it can fail a script or a CI job. The commands are
+  written for Windows PowerShell. Click a command block to select all of it.</p>
+
+  <h2>Also included</h2>
+  <ul>
+    <li><strong><code>coverage</code></strong> changes the schema rules one at a time, runs the repo's fixture
+    tests, and writes a Markdown report of the rules no test catches. On gemara main (879a71c) it made 534 changes:
+    172 killed, 30 invalid, 332 survived. <a href="findings.html#coverage">Details</a></li>
+    <li><strong><code>bench</code></strong> times validation on two schema versions at the document sizes you
+    choose. <a href="findings.html#timing">Details</a></li>
+  </ul>
+  <p>These two run on the command line only, not in the Action.</p>
+</main>
+<footer>
+  <p><a href="https://github.com/rishitamimmithi/gemara-check">gemara-check on GitHub</a>, under the
+  <a href="https://github.com/rishitamimmithi/gemara-check/blob/main/LICENSE">MIT license</a>. It is my own
+  project, not an official Gemara tool.</p>
+</footer>
+</body>
+</html>

@@ -188,3 +188,31 @@ th {
     border: 0;
   }
 }
+
+.lead {
+  font-size: 1.1rem;
+}
+
+.links a {
+  margin-right: 1rem;
+}
+
+.links img {
+  vertical-align: middle;
+}
+
+/* The cards sit side by side when there is room, and stack on a phone. */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.cards .card {
+  margin: 0;
+}
+
+.card h3 {
+  margin-top: 1rem;
+}
