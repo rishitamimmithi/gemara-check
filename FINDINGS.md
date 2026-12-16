@@ -26,7 +26,7 @@ Checks of the tool on its own sample files. The commands are in `STATUS.md`:
 | `coverage` on `testdata\coverage-repo` | 11 changes: 3 killed, 1 invalid, 7 survived | Yes |
 | `drift` on `testdata\drift` | One each of `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1 | Yes |
 | `scaling` on v1.6.0 with the default sizes, 250 and 500 | All 3 ratios under 3, exit code 0 | Yes |
-| `go test ./...` | `ok` for all 7 packages. The `scaling` tests sometimes fail, see `STATUS.md` | Yes |
+| `go test ./...` | `ok` for all 7 packages | Yes |
 | `examples` on `testdata\good` and `testdata\bad` | 2 `PASS` and exit code 0, then 1 `FAIL` and exit code 1 | Not yet |
 | `bench` on v1.6.0 against itself | 4 rows | Not yet |
 

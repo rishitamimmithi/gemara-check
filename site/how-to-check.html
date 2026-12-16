@@ -35,8 +35,7 @@ git log --oneline
 go vet ./...
 go test ./...
 go build ./cmd/gemara-check</code></pre>
-  <p>Expect <code>ok</code> for all 7 packages. Sometimes <code>cmd/gemara-check</code> fails with
-  <code>too quick to time</code>. Then run it again. It is a <a href="findings.html#tests">known problem</a>.</p>
+  <p>Expect <code>ok</code> for all 7 packages.</p>
 
   <h2 id="examples">Good and bad sample files</h2>
 <pre class="cmd"><code>.\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0

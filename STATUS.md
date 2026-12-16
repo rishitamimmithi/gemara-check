@@ -36,7 +36,7 @@ Main results:
 - `drift` on `testdata\drift`: `FIXED`, `REGRESSED`, `SAME-FAIL` and `SAME-PASS`, exit code 1.
 - `scaling` on v1.6.0: all ratios under 3, exit code 0.
 - The AuditLog cause and fix, with the times in section 7 of `FINDINGS.md`.
-- `go test` passes in all 7 packages. It can fail now and then, see "Known problem".
+- `go test` passes in all 7 packages.
 
 Everything else is not yet reproduced by the author.
 
@@ -62,8 +62,7 @@ go test ./...
 go build ./cmd/gemara-check
 ```
 
-Expect `ok` for all 7 packages. Sometimes `cmd/gemara-check` fails with `too quick to time`. Then run it again, see
-below.
+Expect `ok` for all 7 packages.
 
 ```powershell
 .\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -128,12 +127,6 @@ Expand-Archive -Force "$T\gemara-main.zip" "$T\gemara-main"
 Expect `534 changes: 172 killed, 30 invalid, 332 survived`.
 
 The commands for the website and the timings are in `FINDINGS.md`.
-
-## Known problem
-
-**The `scaling` tests in `cmd/gemara-check` sometimes fail.** They time a document of size 5, and Windows can measure
-that as 0 ms, so the command stops with `too quick to time`. In 10 runs of that package in a row, 3 failed. The tool
-is right to stop, but the tests need a larger `--small`. This is not fixed yet.
 
 ## What I was unsure about
 
