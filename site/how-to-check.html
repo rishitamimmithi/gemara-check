@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemara-check findings: how to check</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html">Summary</a>
+    <a href="findings.html">Findings</a>
+    <a href="how-to-check.html" aria-current="page">How to check</a>
+  </nav>
+</header>
+<main>
+  <h1>How to check</h1>
+  <p>All commands are for Windows PowerShell. Click a command block to select all of it, then press Ctrl+C.</p>
+  <ul>
+    <li>You need Go 1.26 or newer, and the gemara-check source code.</li>
+    <li>Paths that start with <code>C:\Users\rishi</code> are my folders. Change them to yours.</li>
+    <li>Some commands need your own clones of gemara and gemara-ai.</li>
+    <li>Run the commands from the gemara-check folder, after building the tool.</li>
+    <li>Commands that use <code>$T</code> need the same PowerShell window as the block that sets it.</li>
+    <li>Read an exit code with <code>$LASTEXITCODE</code>.</li>
+  </ul>
+
+  <h2 id="build">Build and test</h2>
+<pre class="cmd"><code>cd C:\Users\rishi\gemara-check
+git log --oneline
+go vet ./...
+go test ./...
+go build ./cmd/gemara-check</code></pre>
+  <p>Expect <code>ok</code> for all 5 packages.</p>
+
+  <h2 id="examples">Good and bad sample files</h2>
+<pre class="cmd"><code>.\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
+$LASTEXITCODE</code></pre>
+  <p>Expect 2 <code>PASS</code> and <code>0</code>.</p>
+<pre class="cmd"><code>.\gemara-check.exe examples .\testdata\bad --schema .\testdata\schema-v1.6.0
+$LASTEXITCODE</code></pre>
+  <p>Expect 1 <code>FAIL</code> with <code>capabilities.0.id: incomplete value string</code> and <code>1</code>.</p>
+
+  <h2 id="issue-28">Templates from pull request #28</h2>
+<pre class="cmd"><code>.\gemara-check.exe examples .\testdata\issue-28 --schema .\testdata\schema-v1.6.0
+$LASTEXITCODE
+.\gemara-check.exe examples .\testdata\issue-28-fixed --schema .\testdata\schema-v1.6.0
+$LASTEXITCODE</code></pre>
+  <p>Expect 4 <code>FAIL</code> and <code>1</code>, then 3 <code>PASS</code> and <code>0</code>.</p>
+  <p>The same two checks without the exit codes:</p>
+<pre class="cmd"><code>.\gemara-check.exe examples .\testdata\issue-28 --schema .\testdata\schema-v1.6.0
+.\gemara-check.exe examples .\testdata\issue-28-fixed --schema .\testdata\schema-v1.6.0</code></pre>
+
+  <h2 id="coverage-repo">Small coverage test repo</h2>
+<pre class="cmd"><code>.\gemara-check.exe coverage .\testdata\coverage-repo</code></pre>
+  <p>Expect <code>| Total | 11 | 3 | 1 | 7 |</code> in the table.</p>
+
+  <h2 id="bench-quick">Quick bench run</h2>
+<pre class="cmd"><code>.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare .\testdata\schema-v1.6.0 --sizes "10,20"</code></pre>
+  <p>Expect 4 rows. The times are different on every run.</p>
+
+  <h2 id="coverage">Full coverage run on gemara main</h2>
+  <p>This takes 3 to 4 minutes. It uses a copy, so the gemara folder is not touched.</p>
+<pre class="cmd"><code>$T = "$env:TEMP\gemara-research"
+New-Item -ItemType Directory -Force $T | Out-Null
+git -C C:\Users\rishi\gemara archive -o "$T\gemara-main.zip" 879a71c
+Expand-Archive -Force "$T\gemara-main.zip" "$T\gemara-main"
+.\gemara-check.exe coverage "$T\gemara-main" --output report.md</code></pre>
+  <p>Expect <code>534 changes: 172 killed, 30 invalid, 332 survived</code>.</p>
+
+  <h2 id="setup">Setup for the research findings</h2>
+  <p>Run this before the sections below. It copies the repos into a temporary folder, so nothing is run inside the
+  originals.</p>
+<pre class="cmd"><code>$T = "$env:TEMP\gemara-research"
+New-Item -ItemType Directory -Force $T | Out-Null
+git clone https://github.com/gemaraproj/website.git "$T\website"
+git -C "$T\website" checkout e6c81957759c3b7b4d1a8244bfa13096bd37616a
+git -C C:\Users\rishi\gemara archive -o "$T\gemara-main.zip" 879a71c
+Expand-Archive -Force "$T\gemara-main.zip" "$T\gemara-main"
+git -C C:\Users\rishi\gemara-ai archive -o "$T\gemara-ai.zip" cb571a9
+Expand-Archive -Force "$T\gemara-ai.zip" "$T\gemara-ai"</code></pre>
+  <p>The coverage run after this setup:</p>
+<pre class="cmd"><code>.\gemara-check.exe coverage "$T\gemara-main" --output report.md</code></pre>
+
+  <h2 id="gemara-examples">gemara examples</h2>
+<pre class="cmd"><code>.\gemara-check.exe examples "$T\gemara-main\examples" --schema .\testdata\schema-v1.6.0
+.\gemara-check.exe examples "$T\gemara-main\examples" --schema "$T\gemara-main"</code></pre>
+  <p>Expect both files to pass on both versions.</p>
+
+  <h2 id="website">Website guides and tutorials</h2>
+  <h3>YAML files</h3>
+<pre class="cmd"><code>.\gemara-check.exe examples "$T\website\how-to" --schema .\testdata\schema-v1.6.0
+.\gemara-check.exe examples "$T\website\how-to" --schema "$T\gemara-main"</code></pre>
+
+  <h3>The tutorials folder</h3>
+<pre class="cmd"><code>.\gemara-check.exe examples "$T\website\tutorials" --schema .\testdata\schema-v1.6.0</code></pre>
+  <p>Expect <code>no YAML files found</code> and exit code 2.</p>
+
+  <h3>YAML inside the Markdown pages</h3>
+  <p>This copies the whole documents from the pages into files, then checks them. Each row has the page, the first
+  line of the YAML, and the new file name.</p>
+<pre class="cmd"><code>New-Item -ItemType Directory -Force "$T\snippets" | Out-Null
+$snippets = @(
+  @("how-to\control-catalog\index.md", 227, "control-catalog.yaml"),
+  @("how-to\guidance-catalog\index.md", 175, "guidance-catalog.yaml"),
+  @("how-to\mapping-document\index.md", 155, "mapping-document.yaml"),
+  @("how-to\policy\index.md", 260, "policy.yaml"),
+  @("how-to\risk-catalog\index.md", 166, "risk-catalog.yaml"),
+  @("how-to\threat-assessment\index.md", 193, "threat-capabilities.yaml"),
+  @("how-to\threat-assessment\index.md", 234, "threat-catalog.yaml"),
+  @("tutorials\first-control-catalog\index.md", 40, "first-control-catalog.yaml")
+)
+foreach ($s in $snippets) {
+  $lines = [IO.File]::ReadAllLines("$T\website\$($s[0])")
+  $end = $s[1] - 1
+  while ($lines[$end].Trim() -ne '```') { $end++ }
+  [IO.File]::WriteAllLines("$T\snippets\$($s[2])", $lines[($s[1] - 1)..($end - 1)])
+}
+.\gemara-check.exe examples "$T\snippets" --schema .\testdata\schema-v1.6.0
+.\gemara-check.exe examples "$T\snippets" --schema "$T\gemara-main"</code></pre>
+  <p>Expect all 8 to pass on v1.6.0. On main expect 6 to pass, with <code>policy.yaml</code> and
+  <code>risk-catalog.yaml</code> failing.</p>
+
+  <h3>Second check with the <code>cue</code> tool</h3>
+  <p>This needs the <code>cue</code> tool (v0.15.4). This is one example, run from the folder
+  <code>$T\gemara-main</code>:</p>
+<pre class="cmd"><code>cue vet -c -d '#Policy' . "$T\website\how-to\policy\policy-example.yaml"</code></pre>
+
+  <h2 id="skills">gemara-ai skills</h2>
+<pre class="cmd"><code>.\gemara-check.exe examples "$T\gemara-ai\skills" --schema .\testdata\schema-v1.6.0</code></pre>
+  <p>Expect <code>error: no YAML files found in $T\gemara-ai\skills</code>.</p>
+
+  <h2 id="timing">Validation time for an EvaluationLog</h2>
+  <p>Runs 1 and 2:</p>
+<pre class="cmd"><code>.\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare "$T\gemara-main" --sizes "25,50,100,200"</code></pre>
+  <p>Run 3, with main first:</p>
+<pre class="cmd"><code>.\gemara-check.exe bench "$T\gemara-main" --compare .\testdata\schema-v1.6.0 --sizes "25,50,100,200"</code></pre>
+  <p>The times are different on every run and on every computer.</p>
+</main>
+</body>
+</html>

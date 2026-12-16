@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemara-check findings: summary</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html" aria-current="page">Summary</a>
+    <a href="findings.html">Findings</a>
+    <a href="how-to-check.html">How to check</a>
+  </nav>
+</header>
+<main>
+  <h1>What gemara-check found in Gemara</h1>
+  <p><code>gemara-check</code> is a command-line tool for
+  <a href="https://github.com/gemaraproj/gemara">Gemara</a> schema repositories. It checks YAML files against a
+  Gemara schema, finds schema rules that no fixture test protects, and times validation on two schema versions.</p>
+  <p>This site lists what it found, so that you can check each result yourself. All runs were done on 2026-12-16
+  on one laptop. Nobody else has checked these yet.</p>
+
+  <h2>Results</h2>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Finding</th><th>Result</th><th>Status</th></tr>
+      <tr>
+        <td><a href="findings.html#coverage">Coverage on gemara main (879a71c)</a></td>
+        <td>534 changes: 172 killed, 30 invalid, 332 survived. The 332 is an upper bound, because
+        <code>cue-excludes</code> is ignored.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#gemara-examples">gemara examples</a></td>
+        <td>Both files pass on v1.6.0 and on main.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#website">Website examples</a></td>
+        <td>They pass on v1.6.0. The policy and risk catalog examples fail on main.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#skills">gemara-ai skills</a></td>
+        <td>Not answered. The skills have no whole documents to check.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#issue-28">Templates from pull request #28, on v1.6.0</a></td>
+        <td>The unfixed documents give 4 <code>FAIL</code>, the fixed ones 3 <code>PASS</code>.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#issue-28-main">Fixed #28 documents, on main</a></td>
+        <td>They fail on main too.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#timing">Validation time for an EvaluationLog</a></td>
+        <td>Main was slower than v1.6.0 at every size. With 200 assessments, main took 10 to 25 seconds and
+        v1.6.0 took less than half a second.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#coverage-repo">Small coverage test repo</a></td>
+        <td>11 changes: 3 killed, 1 invalid, 7 survived.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#tests">The tool's own tests</a></td>
+        <td><code>go test</code> passes in all 5 packages.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>Caveats</h2>
+  <p>Read these before relying on any result.</p>
+  <ol>
+    <li><strong>One #28 file fails for a different kind of reason.</strong> <code>risks.yaml</code> gives a YAML
+    error, not a schema (CUE) error, because the step that reads the document type stops at a repeated key first.
+    A separate test shows that <code>#Policy</code> rejects the file too.</li>
+    <li><strong><code>examples</code> can hide errors.</strong> The check can stop before it has listed all of
+    them. The <code>cue vet</code> tool showed more for <code>issue-28\adherence.yaml</code>.</li>
+    <li><strong>I chose the values in the filled-in #28 documents.</strong> The fixed versions pass, so the values
+    are valid, but someone else could fill them in differently.</li>
+    <li><strong>7 website files show as <code>FAIL</code> but are not broken examples.</strong> The files ending
+    in <code>.old-url.yaml</code> are not Gemara documents. I kept them in the results, because the tool has no way
+    to skip files.</li>
+    <li><strong>Some of the 332 surviving changes may in fact be noticed by gemara's own test.</strong>
+    <code>coverage</code> ignores the <code>cue-excludes</code> lines.</li>
+    <li><strong>The timings are limited.</strong> They come from one laptop, with one document shape and other
+    programs running. They do not show which rule is slow.</li>
+    <li><strong>Only one Go version was tested.</strong> <code>go.mod</code> says <code>go 1.26.0</code>, the
+    lowest version go-gemara allows, but I only tested with 1.27.5.</li>
+    <li><strong>The repo has no license yet.</strong> I have to choose one before I publish it.</li>
+  </ol>
+</main>
+</body>
+</html>

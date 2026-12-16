@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemara-check findings: all findings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html">Summary</a>
+    <a href="findings.html" aria-current="page">Findings</a>
+    <a href="how-to-check.html">How to check</a>
+  </nav>
+</header>
+<main>
+  <h1>Findings</h1>
+  <p>Versions used:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Name</th><th>Version</th></tr>
+      <tr><td>v1.6.0</td><td>gemara tag v1.6.0, commit 14a8b1c, the copy in <code>testdata\schema-v1.6.0</code></td></tr>
+      <tr><td>main</td><td>gemara commit 879a71c. On 2026-12-16 this was the latest commit on main</td></tr>
+      <tr><td>website</td><td>commit e6c8195</td></tr>
+      <tr><td>gemara-ai</td><td>commit cb571a9 (main, before my fix in #28)</td></tr>
+    </table>
+  </div>
+  <p>In raw errors, <code>$T</code> stands for the temporary folder.</p>
+
+  <article class="card" id="coverage">
+    <h2>Coverage on gemara main</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Question:</strong> does <code>coverage</code> match my known numbers on gemara main (879a71c)?</p>
+    <p><strong>Result:</strong> yes, exactly.</p>
+<pre><code>534 changes: 172 killed, 30 invalid, 332 survived</code></pre>
+    <p>The 332 survived is an <strong>upper bound</strong>, because <code>coverage</code> ignores
+    <code>cue-excludes</code>. The surviving changes are not triaged: I do not know how many are missing tests.
+    Some may make no difference at all.</p>
+    <h3>More detail</h3>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p>The breakdown by kind of change:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Kind of change</th><th>Survived</th><th>Invalid</th></tr>
+        <tr><td>optional</td><td>206</td><td>0</td></tr>
+        <tr><td>allow-empty</td><td>88</td><td>0</td></tr>
+        <tr><td>drop-rule</td><td>18</td><td>30</td></tr>
+        <tr><td>drop-hidden</td><td>10</td><td>0</td></tr>
+        <tr><td>open-enum</td><td>9</td><td>0</td></tr>
+        <tr><td>drop-regex</td><td>1</td><td>0</td></tr>
+      </table>
+    </div>
+    <p>My old program, run on the same files, gave the same totals, the same 332 surviving changes and the same
+    30 invalid changes. The old program and the new command share the same logic, so this shows the move was
+    correct. It does not check the method itself.</p>
+    <p><a href="how-to-check.html#coverage">How to check this</a></p>
+  </article>
+
+  <article class="card" id="gemara-examples">
+    <h2>gemara examples</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Question:</strong> do the gemara examples validate?</p>
+    <p><strong>Result:</strong> yes. Both files pass on v1.6.0 and on main.</p>
+    <p><a href="how-to-check.html#gemara-examples">How to check this</a></p>
+  </article>
+
+  <article class="card" id="website">
+    <h2>Website guides and tutorials</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Question:</strong> do the website examples validate?</p>
+    <p><strong>Result:</strong> yes on v1.6.0. The policy and risk catalog examples fail on main. These files say
+    <code>gemara-version: "1.6.0"</code>, and they all pass on that version.</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>File in <code>how-to</code></th><th>v1.6.0</th><th>main</th></tr>
+        <tr><td><code>control-catalog\control-catalog.yaml</code></td><td>PASS</td><td>PASS</td></tr>
+        <tr><td><code>guidance-catalog\guidance-example.yaml</code></td><td>PASS</td><td>PASS</td></tr>
+        <tr><td><code>mapping-document\mapping-document.yaml</code></td><td>PASS</td><td>PASS</td></tr>
+        <tr><td><code>policy\policy-example.yaml</code></td><td>PASS</td><td><strong>FAIL</strong></td></tr>
+        <tr><td><code>risk-catalog\risk-catalog-example.yaml</code></td><td>PASS</td><td><strong>FAIL</strong></td></tr>
+        <tr><td><code>threat-assessment\capabilities.yaml</code></td><td>PASS</td><td>PASS</td></tr>
+        <tr><td><code>threat-assessment\threat-catalog.yaml</code></td><td>PASS</td><td>PASS</td></tr>
+        <tr><td>7 files ending in <code>.old-url.yaml</code></td><td>FAIL</td><td>FAIL</td></tr>
+      </table>
+    </div>
+    <p>Raw error for <code>policy\policy-example.yaml</code> on main:</p>
+<pre><code>#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Engineering",affiliation:"Engineering",email:"platform@example.com"} (mismatched types string and struct):
+    $T\gemara-main\entities.cue:78:16
+    $T\gemara-main\policy.cue:16:16</code></pre>
+    <p>Raw error for <code>risk-catalog\risk-catalog-example.yaml</code> on main:</p>
+<pre><code>#RiskCatalog.risks.0.owner.responsible.0: conflicting values string and {name:"Platform Engineering",affiliation:"Engineering"} (mismatched types string and struct):
+    $T\gemara-main\entities.cue:78:16
+    $T\gemara-main\riskcatalog.cue:22:11
+    $T\gemara-main\riskcatalog.cue:127:10</code></pre>
+    <p>There may be more errors in these files. The tool can stop before listing all of them.</p>
+
+    <h3>The <code>.old-url.yaml</code> files</h3>
+    <p>They are not Gemara documents. Their own comment says they copy the real file when the website is built, so
+    I do not count them as broken examples. All 7 give this error on both versions, with their own file name in
+    the last line:</p>
+<pre><code>reading metadata.type: [10:2] unexpected directive value. document not started
+   7 | layout: null
+   8 | sitemap: false
+   9 | ---
+&gt; 10 | {% include_relative control-catalog.yaml %}
+        ^</code></pre>
+
+    <h3>YAML inside the Markdown pages</h3>
+    <p>The tutorials folder has no YAML files. The pages have whole documents in their text. All 8 pass on v1.6.0.
+    On main 6 pass, and <code>policy.yaml</code> and <code>risk-catalog.yaml</code> fail with the same errors as
+    above. The other YAML blocks in the pages are parts of documents, so I did not check them.</p>
+
+    <h3>Second check</h3>
+    <p>I also ran the normal <code>cue</code> tool (v0.15.4) on the 7 real files and the 8 copied documents, on
+    both versions. It agreed on pass or fail in all 30 cases. Both use the same CUE code, so this checks my tool
+    and not CUE itself.</p>
+    <p><a href="how-to-check.html#website">How to check this</a></p>
+  </article>
+
+  <article class="card" id="skills">
+    <h2>gemara-ai skills</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Question:</strong> do the gemara-ai skills validate?</p>
+    <p><strong>Result:</strong> not answered, because they have no whole documents.</p>
+<pre><code>error: no YAML files found in $T\gemara-ai\skills</code></pre>
+    <p>The skills have YAML only as templates inside Markdown, with placeholders such as
+    <code>{from user}</code>. A template cannot be checked until someone fills it in. I only did that for the
+    three templates in #28, so I do not know if the templates in the other skills are right.</p>
+    <p><a href="how-to-check.html#skills">How to check this</a></p>
+  </article>
+
+  <article class="card" id="issue-28">
+    <h2>Templates from pull request #28, on v1.6.0</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Question:</strong> do the templates from pull request #28 fail?</p>
+    <p><strong>Result:</strong> yes. The unfixed documents give 4 <code>FAIL</code>, then the fixed ones give
+    3 <code>PASS</code>.</p>
+    <p>First line of each error:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>File in <code>testdata\issue-28</code></th><th>Error</th></tr>
+        <tr><td><code>imports.yaml</code></td><td><code>#Policy.imports.policies.0.url: field not allowed</code></td></tr>
+        <tr><td><code>risks.yaml</code></td><td><code>reading metadata.type: [42:9] mapping key "reference-id" already defined at [41:9]</code></td></tr>
+        <tr><td><code>adherence.yaml</code></td><td><code>#Policy.adherence."evaluation-methods".0.executor.type: 3 errors in empty disjunction</code></td></tr>
+        <tr><td><code>adherence-enforcement.yaml</code></td><td><code>#Policy.adherence."enforcement-methods".0.type: 2 errors in empty disjunction</code></td></tr>
+      </table>
+    </div>
+    <p><a href="how-to-check.html#issue-28">How to check this</a></p>
+  </article>
+
+  <article class="card" id="issue-28-main">
+    <h2>Fixed #28 documents, on main</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Result:</strong> on main, the fixed documents fail too, with:</p>
+<pre><code>#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}</code></pre>
+    <p>No command for this run is recorded in the project notes. The other commands for these documents use
+    v1.6.0.</p>
+  </article>
+
+  <article class="card" id="timing">
+    <h2>Validation time for an EvaluationLog</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Question:</strong> how long does an EvaluationLog take to validate?</p>
+    <p><strong>Result:</strong> main was slower than v1.6.0 at every size. The pattern was the same in all three
+    runs, but the times moved.</p>
+    <p>Each document has one evaluation and the given number of assessments, with two evidence items each. Every
+    time is for one validation, and each size ran 5 times. Laptop: Intel Core i5-1235U, Go 1.27.5, CUE v0.15.4.
+    Other programs were not closed.</p>
+
+    <h3>Run 1</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>Assessments</th><th>Fastest</th><th>Middle</th><th>Slowest</th></tr>
+        <tr><td>v1.6.0</td><td>25</td><td>25.8 ms</td><td>32.4 ms</td><td>36.4 ms</td></tr>
+        <tr><td>v1.6.0</td><td>50</td><td>79.9 ms</td><td>95.1 ms</td><td>126.6 ms</td></tr>
+        <tr><td>v1.6.0</td><td>100</td><td>129.3 ms</td><td>143.5 ms</td><td>150.7 ms</td></tr>
+        <tr><td>v1.6.0</td><td>200</td><td>249.3 ms</td><td>275.7 ms</td><td>369.4 ms</td></tr>
+        <tr><td>main</td><td>25</td><td>106.3 ms</td><td>113.1 ms</td><td>140.8 ms</td></tr>
+        <tr><td>main</td><td>50</td><td>323.3 ms</td><td>331.8 ms</td><td>379.8 ms</td></tr>
+        <tr><td>main</td><td>100</td><td>1725.2 ms</td><td>1811.0 ms</td><td>2366.7 ms</td></tr>
+        <tr><td>main</td><td>200</td><td>10731.1 ms</td><td>12478.6 ms</td><td>15629.8 ms</td></tr>
+      </table>
+    </div>
+
+    <h3>Run 2, the same command</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>Assessments</th><th>Fastest</th><th>Middle</th><th>Slowest</th></tr>
+        <tr><td>v1.6.0</td><td>25</td><td>22.9 ms</td><td>25.7 ms</td><td>29.1 ms</td></tr>
+        <tr><td>v1.6.0</td><td>50</td><td>48.5 ms</td><td>57.5 ms</td><td>62.0 ms</td></tr>
+        <tr><td>v1.6.0</td><td>100</td><td>117.0 ms</td><td>134.1 ms</td><td>136.2 ms</td></tr>
+        <tr><td>v1.6.0</td><td>200</td><td>219.1 ms</td><td>253.3 ms</td><td>266.9 ms</td></tr>
+        <tr><td>main</td><td>25</td><td>68.3 ms</td><td>73.1 ms</td><td>85.3 ms</td></tr>
+        <tr><td>main</td><td>50</td><td>254.4 ms</td><td>257.9 ms</td><td>264.0 ms</td></tr>
+        <tr><td>main</td><td>100</td><td>1328.4 ms</td><td>1421.3 ms</td><td>1792.1 ms</td></tr>
+        <tr><td>main</td><td>200</td><td>11888.8 ms</td><td>13135.9 ms</td><td>24326.8 ms</td></tr>
+      </table>
+    </div>
+
+    <h3>Run 3, with main first, to see if the order matters</h3>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>Assessments</th><th>Fastest</th><th>Middle</th><th>Slowest</th></tr>
+        <tr><td>main</td><td>25</td><td>65.0 ms</td><td>67.4 ms</td><td>73.4 ms</td></tr>
+        <tr><td>main</td><td>50</td><td>313.2 ms</td><td>380.3 ms</td><td>430.8 ms</td></tr>
+        <tr><td>main</td><td>100</td><td>1812.1 ms</td><td>1910.9 ms</td><td>2093.1 ms</td></tr>
+        <tr><td>main</td><td>200</td><td>10226.6 ms</td><td>12779.7 ms</td><td>12830.9 ms</td></tr>
+        <tr><td>v1.6.0</td><td>25</td><td>19.1 ms</td><td>24.0 ms</td><td>30.3 ms</td></tr>
+        <tr><td>v1.6.0</td><td>50</td><td>49.4 ms</td><td>51.5 ms</td><td>52.2 ms</td></tr>
+        <tr><td>v1.6.0</td><td>100</td><td>88.5 ms</td><td>102.7 ms</td><td>110.6 ms</td></tr>
+        <tr><td>v1.6.0</td><td>200</td><td>196.2 ms</td><td>211.9 ms</td><td>231.2 ms</td></tr>
+      </table>
+    </div>
+
+    <p><strong>What the data shows:</strong> on main, going from 100 to 200 assessments made the middle time 6.7
+    to 9.2 times longer. On v1.6.0 it was 1.9 to 2.1 times longer.</p>
+    <p><strong>What it does not show:</strong> which rule takes the time. I only timed the whole schema. Other
+    document shapes and other computers were not tested.</p>
+    <p><a href="how-to-check.html#timing">How to check this</a></p>
+  </article>
+
+  <article class="card" id="coverage-repo">
+    <h2>Small coverage test repo</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Result:</strong> on <code>testdata\coverage-repo</code>, <code>coverage</code> reports 11 changes:
+    3 killed, 1 invalid, 7 survived. The total row of the table reads:</p>
+<pre><code>| Total | 11 | 3 | 1 | 7 |</code></pre>
+    <p><a href="how-to-check.html#coverage-repo">How to check this</a></p>
+  </article>
+
+  <article class="card" id="tests">
+    <h2>The tool's own tests</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Result:</strong> <code>go test ./...</code> passes, with <code>ok</code> for all 5 packages.</p>
+    <p><a href="how-to-check.html#build">How to check this</a></p>
+  </article>
+</main>
+</body>
+</html>
