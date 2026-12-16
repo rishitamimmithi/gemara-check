@@ -9,10 +9,12 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   font-size: 1rem;
   line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
 header,
-main {
+main,
+footer {
   max-width: 52rem;
   margin: 0 auto;
   padding: 0 1.25rem;
@@ -28,6 +30,12 @@ main {
   padding-bottom: 3rem;
 }
 
+footer {
+  border-top: 1px solid #c8c8c8;
+  padding-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
 nav a {
   display: inline-block;
   margin-right: 1.25rem;
@@ -41,6 +49,11 @@ nav a[aria-current="page"] {
 
 a {
   color: #0b4f9c;
+}
+
+:focus-visible {
+  outline: 3px solid #0b4f9c;
+  outline-offset: 2px;
 }
 
 h1 {
@@ -139,4 +152,34 @@ th {
 .no {
   color: #7a3d00;
   background: #fff3e0;
+}
+
+/* On a phone, each row of the summary tables becomes a block, so the status is
+   not cut off. The first row is the column names, which are not needed then.
+   Less padding leaves more room for the other tables. */
+@media (max-width: 40rem) {
+  .card {
+    padding: 0 0.75rem 0.75rem;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .results tr {
+    display: block;
+    border: 1px solid #c8c8c8;
+    margin-bottom: 0.75rem;
+    padding: 0.35rem 0;
+  }
+
+  .results tr:first-child {
+    display: none;
+  }
+
+  .results td {
+    display: block;
+    border: 0;
+  }
 }

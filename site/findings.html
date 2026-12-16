@@ -8,10 +8,11 @@
 </head>
 <body>
 <header>
-  <nav>
+  <nav aria-label="Pages">
     <a href="index.html">Summary</a>
     <a href="findings.html" aria-current="page">Findings</a>
     <a href="how-to-check.html">How to check</a>
+    <a href="about.html">About</a>
   </nav>
 </header>
 <main>
@@ -29,7 +30,7 @@
   <p>In raw errors, <code>$T</code> stands for the temporary folder.</p>
 
   <article class="card" id="coverage">
-    <h2>Coverage on gemara main</h2>
+    <h2>1. Coverage on gemara main</h2>
     <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Question:</strong> does <code>coverage</code> match my known numbers on gemara main (879a71c)?</p>
     <p><strong>Result:</strong> yes, exactly.</p>
@@ -58,7 +59,7 @@
   </article>
 
   <article class="card" id="gemara-examples">
-    <h2>gemara examples</h2>
+    <h2>2. gemara examples</h2>
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Question:</strong> do the gemara examples validate?</p>
     <p><strong>Result:</strong> yes. Both files pass on v1.6.0 and on main.</p>
@@ -66,7 +67,7 @@
   </article>
 
   <article class="card" id="website">
-    <h2>Website guides and tutorials</h2>
+    <h2>3. Website guides and tutorials</h2>
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Question:</strong> do the website examples validate?</p>
     <p><strong>Result:</strong> yes on v1.6.0. The policy and risk catalog examples fail on main. These files say
@@ -122,7 +123,7 @@
   </article>
 
   <article class="card" id="skills">
-    <h2>gemara-ai skills</h2>
+    <h2>4. gemara-ai skills</h2>
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Question:</strong> do the gemara-ai skills validate?</p>
     <p><strong>Result:</strong> not answered, because they have no whole documents.</p>
@@ -134,7 +135,7 @@
   </article>
 
   <article class="card" id="issue-28">
-    <h2>Templates from pull request #28, on v1.6.0</h2>
+    <h2>5. Templates from pull request #28, on v1.6.0</h2>
     <p><span class="badge yes">Reproduced by the author</span></p>
     <p><strong>Question:</strong> do the templates from pull request #28 fail?</p>
     <p><strong>Result:</strong> yes. The unfixed documents give 4 <code>FAIL</code>, then the fixed ones give
@@ -153,7 +154,7 @@
   </article>
 
   <article class="card" id="issue-28-main">
-    <h2>Fixed #28 documents, on main</h2>
+    <h2>5. Fixed #28 documents, on main</h2>
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Result:</strong> on main, the fixed documents fail too, with:</p>
 <pre><code>#Policy.contacts.responsible.0: conflicting values string and {name:"Platform Team"}</code></pre>
@@ -162,7 +163,7 @@
   </article>
 
   <article class="card" id="timing">
-    <h2>Validation time for an EvaluationLog</h2>
+    <h2>6. Validation time for an EvaluationLog</h2>
     <p><span class="badge no">Not yet reproduced by the author</span></p>
     <p><strong>Question:</strong> how long does an EvaluationLog take to validate?</p>
     <p><strong>Result:</strong> main was slower than v1.6.0 at every size. The pattern was the same in all three
@@ -218,10 +219,69 @@
 
     <p><strong>What the data shows:</strong> on main, going from 100 to 200 assessments made the middle time 6.7
     to 9.2 times longer. On v1.6.0 it was 1.9 to 2.1 times longer.</p>
-    <p><strong>What it does not show:</strong> which rule takes the time. I only timed the whole schema. Other
-    document shapes and other computers were not tested.</p>
+    <p><strong>What it does not show:</strong> which rule takes the time. I only timed the whole schema.
+    <a href="https://github.com/gemaraproj/gemara/issues/761">Gemara issue #761</a> says it is the evidence-ID reuse
+    check. Other computers were not tested. <a href="#growth">Finding 7</a> has other document shapes.</p>
     <p><a href="how-to-check.html#timing">How to check this</a></p>
   </article>
+
+  <article class="card" id="growth">
+    <h2>7. How validation time grows with document size</h2>
+    <p><strong>Question:</strong> does the time grow faster than the document?</p>
+    <p><strong>Result:</strong> on main, yes. For an AuditLog, one rule causes it, and a small guard fixes it.</p>
+
+    <h3>Cause of the slow AuditLog</h3>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p>The slow part is the evidence-ID reuse check in <code>auditlog.cue</code>. It is the same problem as
+    <a href="https://github.com/gemaraproj/gemara/issues/761">gemara issue #761</a>, which is about the
+    EvaluationLog. The check does its work for every evidence ID, even when the ID is used only once. An
+    <code>if len(occurrences) &gt; 1</code> guard skips those IDs. With the guard, the slowdown is gone.</p>
+    <p>Time to validate one AuditLog:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>50 results</th><th>100 results</th><th>200 results</th></tr>
+        <tr><td>main</td><td>0.34 s</td><td>1.93 s</td><td>12.11 s</td></tr>
+        <tr><td>main with the guard</td><td>0.15 s</td><td>0.26 s</td><td>0.23 s</td></tr>
+      </table>
+    </div>
+    <p>The guard is only in my own test copy. It is not in gemara main at 879a71c. The exact command for these runs
+    is not written down yet. The runs below do a similar check with a command you can copy.</p>
+
+    <h3 id="growth-runs">Other runs</h3>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p>The same check with the <code>scaling</code> command. These are the AuditLog rows:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>Run</th><th>Sizes</th><th>Small</th><th>Large</th><th>Ratio</th></tr>
+        <tr><td>main</td><td>1</td><td>50, 100</td><td>645.9 ms</td><td>3346.3 ms</td><td>5.18 above threshold</td></tr>
+        <tr><td>main</td><td>2</td><td>50, 100</td><td>288.6 ms</td><td>1780.3 ms</td><td>6.17 above threshold</td></tr>
+        <tr><td>with the guard</td><td>1</td><td>50, 100</td><td>79.6 ms</td><td>308.7 ms</td><td>3.88 above threshold</td></tr>
+        <tr><td>with the guard</td><td>2</td><td>50, 100</td><td>143.4 ms</td><td>253.1 ms</td><td>1.76</td></tr>
+        <tr><td>with the guard</td><td>1</td><td>100, 200</td><td>261.8 ms</td><td>554.0 ms</td><td>2.12</td></tr>
+      </table>
+    </div>
+    <p>The AuditLog was much faster with the guard at every size. One guarded ratio was still above 3, but its times
+    were short, and short times move a lot. The EvaluationLog shapes stayed slow, because this copy changes only
+    <code>auditlog.cue</code>. I did not run the AuditLog on main with 200 results here.</p>
+    <p>Earlier runs, from before the guard was tried:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>Run</th><th>Shape</th><th>50</th><th>100</th><th>Ratio</th></tr>
+        <tr><td>main</td><td>1</td><td>EvaluationLog with evidence</td><td>794.1 ms</td><td>3107.5 ms</td><td>3.91 above threshold</td></tr>
+        <tr><td>main</td><td>1</td><td>AuditLog with evidence</td><td>499.6 ms</td><td>4047.7 ms</td><td>8.10 above threshold</td></tr>
+        <tr><td>main</td><td>2</td><td>EvaluationLog with evidence</td><td>530.2 ms</td><td>3214.9 ms</td><td>6.06 above threshold</td></tr>
+        <tr><td>main</td><td>2</td><td>AuditLog with evidence</td><td>402.1 ms</td><td>3333.1 ms</td><td>8.29 above threshold</td></tr>
+        <tr><td>v1.6.0</td><td>1</td><td>EvaluationLog with evidence</td><td>73.8 ms</td><td>106.8 ms</td><td>1.45</td></tr>
+        <tr><td>v1.6.0</td><td>1</td><td>AuditLog with evidence</td><td>44.6 ms</td><td>92.0 ms</td><td>2.06</td></tr>
+      </table>
+    </div>
+    <p>These tables alone do not show which rule takes the time. The EvaluationLog ratio moved a lot between runs, so
+    its exact value means little.</p>
+    <p><a href="how-to-check.html#growth">How to check this</a></p>
+  </article>
+
+  <h2>Checks of the tool itself</h2>
+  <p>These use the small sample files in the repo. They show that the commands work, not anything about Gemara.</p>
 
   <article class="card" id="coverage-repo">
     <h2>Small coverage test repo</h2>
@@ -232,15 +292,46 @@
     <p><a href="how-to-check.html#coverage-repo">How to check this</a></p>
   </article>
 
+  <article class="card" id="drift-sample">
+    <h2><code>drift</code> on its sample files</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Result:</strong> on <code>testdata\drift</code>, <code>drift</code> prints one each of
+    <code>FIXED</code>, <code>REGRESSED</code>, <code>SAME-FAIL</code> and <code>SAME-PASS</code>. The exit code is 1,
+    because one file regressed.</p>
+    <p><a href="how-to-check.html#drift">How to check this</a></p>
+  </article>
+
+  <article class="card" id="scaling-sample">
+    <h2><code>scaling</code> on v1.6.0</h2>
+    <p><span class="badge yes">Reproduced by the author</span></p>
+    <p><strong>Result:</strong> with the default sizes, 250 and 500, all 3 ratios are under 3 and the exit code
+    is 0.</p>
+    <p><a href="how-to-check.html#scaling-quick">How to check this</a></p>
+  </article>
+
   <article class="card" id="tests">
     <h2>The tool's own tests</h2>
     <p><span class="badge yes">Reproduced by the author</span></p>
-    <p><strong>Result:</strong> <code>go test ./...</code> passes, with <code>ok</code> for all 5 packages.
-    This was before the <code>drift</code> and <code>scaling</code> commands were added.</p>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
-    <p>With those two commands there are 7 packages, and all 7 should give <code>ok</code>.</p>
+    <p><strong>Result:</strong> <code>go test ./...</code> passes, with <code>ok</code> for all 7 packages.</p>
+    <p><strong>Known problem:</strong> the <code>scaling</code> tests sometimes fail with
+    <code>too quick to time</code>, because Windows can measure a very small document as 0 ms. In 10 runs of that
+    package in a row, 3 failed. This is not fixed yet. <span class="badge no">Not yet reproduced by the author</span></p>
     <p><a href="how-to-check.html#build">How to check this</a></p>
   </article>
+
+  <article class="card" id="other-samples">
+    <h2>Other sample runs</h2>
+    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><strong>Result:</strong> <code>examples</code> gives 2 <code>PASS</code> and exit code 0 on
+    <code>testdata\good</code>, and 1 <code>FAIL</code> and exit code 1 on <code>testdata\bad</code>. A quick
+    <code>bench</code> run of v1.6.0 against itself gives 4 rows.</p>
+    <p>How to check this: <a href="how-to-check.html#examples">sample files</a>,
+    <a href="how-to-check.html#bench-quick">quick bench run</a></p>
+  </article>
 </main>
+<footer>
+  <p>gemara-check findings. All runs were done on 2026-12-16 on one laptop.
+  <a href="about.html#source">Source</a></p>
+</footer>
 </body>
 </html>

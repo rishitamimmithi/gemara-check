@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gemara-check findings: about</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Pages">
+    <a href="index.html">Summary</a>
+    <a href="findings.html">Findings</a>
+    <a href="how-to-check.html">How to check</a>
+    <a href="about.html" aria-current="page">About</a>
+  </nav>
+</header>
+<main>
+  <h1>About</h1>
+
+  <h2 id="gemara">What Gemara is</h2>
+  <p><a href="https://github.com/gemaraproj/gemara">Gemara</a> is an open source project. It gives security and
+  compliance teams a shared way to write things down, such as policies, controls, risks and audit results, so that
+  programs can read them too.</p>
+  <p>The documents are YAML files. The rules for what a correct document looks like are in a <em>schema</em>, written
+  in a language called CUE. For example, a rule can say that every policy needs a contact.</p>
+  <p>The schema changes over time. A document can be right for one version and wrong for the next. This site uses two
+  versions: the release v1.6.0, and main, the newest development version when the runs were done.</p>
+
+  <h2 id="commands">What each command does, and what it does not prove</h2>
+  <p><code>gemara-check</code> is a small command-line tool with five commands. It is my own project, not an official
+  Gemara tool.</p>
+
+  <h3><code>examples</code></h3>
+  <p>Checks every YAML file in a folder against one schema version, and prints <code>PASS</code> or
+  <code>FAIL</code> for each.</p>
+  <p><strong>Does not prove:</strong> that a passing document makes sense. It only follows the rules of that version.
+  A <code>FAIL</code> may not list every error, and files that are not Gemara documents also show as
+  <code>FAIL</code>.</p>
+
+  <h3><code>coverage</code></h3>
+  <p>Loosens one schema rule at a time and runs the repo's own tests. If no test notices, the change
+  <em>survived</em>. If a test notices, it is <em>killed</em>. If the loosened schema does not work at all, it is
+  <em>invalid</em>.</p>
+  <p><strong>Does not prove:</strong> that a survivor is a missing test. Some changes make no difference, and a person
+  has to decide. The number of survivors is an upper bound, because <code>cue-excludes</code> lines are ignored. It
+  also does not try every kind of rule.</p>
+
+  <h3><code>bench</code></h3>
+  <p>Times how long validation takes on two schema versions, with made-up EvaluationLogs of different sizes.</p>
+  <p><strong>Does not prove:</strong> which rule is slow, or how fast another computer or another kind of document
+  would be.</p>
+
+  <h3><code>drift</code></h3>
+  <p>Checks the same files against two schema versions, and shows which ones changed from pass to fail or from fail
+  to pass.</p>
+  <p><strong>Does not prove:</strong> that the file or the schema is wrong. A new version may reject a file on
+  purpose. <code>SAME-FAIL</code> does not mean the same error.</p>
+
+  <h3><code>scaling</code></h3>
+  <p>Validates a small and a large document and compares the times. If a document of twice the size takes much more
+  than twice as long, validation will get very slow for big documents.</p>
+  <p><strong>Does not prove:</strong> that validation is fast, or which rule is slow. It tries only three made-up
+  shapes, and a ratio near the threshold can go either way.</p>
+
+  <h2 id="limits">What these findings do not prove</h2>
+  <ul>
+    <li>Everything ran on one laptop, and nobody other than the author has checked it.</li>
+    <li>The results are for the versions listed on the <a href="findings.html">Findings</a> page. Gemara may have
+    changed since then.</li>
+    <li>Results marked <span class="badge no">Not yet reproduced by the author</span> need the most care.</li>
+  </ul>
+
+  <h2 id="source">Source</h2>
+  <p><strong>TODO:</strong> add the repo URL here.</p>
+  <p>The repo has no license yet.</p>
+</main>
+<footer>
+  <p>gemara-check findings. All runs were done on 2026-12-16 on one laptop.
+  <a href="about.html#source">Source</a></p>
+</footer>
+</body>
+</html>

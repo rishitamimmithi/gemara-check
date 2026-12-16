@@ -8,71 +8,113 @@
 </head>
 <body>
 <header>
-  <nav>
+  <nav aria-label="Pages">
     <a href="index.html" aria-current="page">Summary</a>
     <a href="findings.html">Findings</a>
     <a href="how-to-check.html">How to check</a>
+    <a href="about.html">About</a>
   </nav>
 </header>
 <main>
   <h1>What gemara-check found in Gemara</h1>
   <p><code>gemara-check</code> is a command-line tool for
   <a href="https://github.com/gemaraproj/gemara">Gemara</a> schema repositories. It checks YAML files against a
-  Gemara schema, finds schema rules that no fixture test protects, and times validation on two schema versions.</p>
+  Gemara schema, compares schema versions, finds schema rules that no fixture test protects, and times validation.
+  If Gemara is new to you, start with <a href="about.html">About</a>.</p>
   <p>This site lists what it found, so that you can check each result yourself. All runs were done on 2026-12-16
-  on one laptop. Nobody else has checked these yet.</p>
-  <p>Source code: <a href="https://github.com/rishitamimmithi/gemara-check">github.com/rishitamimmithi/gemara-check</a></p>
+  on one laptop.</p>
+  <ul>
+    <li><span class="badge yes">Reproduced by the author</span> means I ran it again myself and got this result.</li>
+    <li><span class="badge no">Not yet reproduced by the author</span> means the result is written down, but I have not run it again
+    myself.</li>
+  </ul>
+  <p>Nobody other than the author has checked any of it yet.</p>
 
   <h2>Results</h2>
   <div class="table-wrap">
-    <table>
+    <table class="results">
       <tr><th>Finding</th><th>Result</th><th>Status</th></tr>
       <tr>
-        <td><a href="findings.html#coverage">Coverage on gemara main (879a71c)</a></td>
+        <td><a href="findings.html#coverage">1. Coverage on gemara main (879a71c)</a></td>
         <td>534 changes: 172 killed, 30 invalid, 332 survived. The 332 is an upper bound, because
         <code>cue-excludes</code> is ignored.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#gemara-examples">gemara examples</a></td>
+        <td><a href="findings.html#gemara-examples">2. gemara examples</a></td>
         <td>Both files pass on v1.6.0 and on main.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#website">Website examples</a></td>
+        <td><a href="findings.html#website">3. Website examples</a></td>
         <td>They pass on v1.6.0. The policy and risk catalog examples fail on main.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#skills">gemara-ai skills</a></td>
+        <td><a href="findings.html#skills">4. gemara-ai skills</a></td>
         <td>Not answered. The skills have no whole documents to check.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#issue-28">Templates from pull request #28, on v1.6.0</a></td>
+        <td><a href="findings.html#issue-28">5. Templates from pull request #28, on v1.6.0</a></td>
         <td>The unfixed documents give 4 <code>FAIL</code>, the fixed ones 3 <code>PASS</code>.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#issue-28-main">Fixed #28 documents, on main</a></td>
+        <td><a href="findings.html#issue-28-main">5. Fixed #28 documents, on main</a></td>
         <td>They fail on main too.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#timing">Validation time for an EvaluationLog</a></td>
+        <td><a href="findings.html#timing">6. Validation time for an EvaluationLog</a></td>
         <td>Main was slower than v1.6.0 at every size. With 200 assessments, main took 10 to 25 seconds and
         v1.6.0 took less than half a second.</td>
         <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
+      <tr>
+        <td><a href="findings.html#growth">7. Slow AuditLog: cause and fix</a></td>
+        <td>On main, 200 results took 12.11 s. The cause is the evidence-ID reuse check. With a guard it took
+        0.23 s.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#growth-runs">7. How validation time grows, other runs</a></td>
+        <td>On main, twice the size took more than 3 times as long in every run.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>Checks of the tool itself</h2>
+  <p>These use the small sample files in the repo. They show that the commands work, not anything about Gemara.</p>
+  <div class="table-wrap">
+    <table class="results">
+      <tr><th>Check</th><th>Result</th><th>Status</th></tr>
       <tr>
         <td><a href="findings.html#coverage-repo">Small coverage test repo</a></td>
         <td>11 changes: 3 killed, 1 invalid, 7 survived.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
       </tr>
       <tr>
-        <td><a href="findings.html#tests">The tool's own tests</a></td>
-        <td><code>go test</code> passes in all 5 packages, before <code>drift</code> and <code>scaling</code> were added.</td>
+        <td><a href="findings.html#drift-sample"><code>drift</code> on its sample files</a></td>
+        <td>One each of <code>FIXED</code>, <code>REGRESSED</code>, <code>SAME-FAIL</code> and
+        <code>SAME-PASS</code>, exit code 1.</td>
         <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#scaling-sample"><code>scaling</code> on v1.6.0</a></td>
+        <td>All 3 ratios are under 3, exit code 0.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#tests">The tool's own tests</a></td>
+        <td><code>go test</code> passes in all 7 packages, but the <code>scaling</code> tests sometimes fail.</td>
+        <td><span class="badge yes">Reproduced by the author</span></td>
+      </tr>
+      <tr>
+        <td><a href="findings.html#other-samples">Other sample runs</a></td>
+        <td><code>examples</code> on the good and bad files, and a quick <code>bench</code> run.</td>
+        <td><span class="badge no">Not yet reproduced by the author</span></td>
       </tr>
     </table>
   </div>
@@ -92,12 +134,16 @@
     to skip files.</li>
     <li><strong>Some of the 332 surviving changes may in fact be noticed by gemara's own test.</strong>
     <code>coverage</code> ignores the <code>cue-excludes</code> lines.</li>
-    <li><strong>The timings are limited.</strong> They come from one laptop, with one document shape and other
-    programs running. They do not show which rule is slow.</li>
+    <li><strong>The timings are limited.</strong> They come from one laptop, with a few made-up document shapes
+    and other programs running. Only the AuditLog slowdown was traced to a rule.</li>
     <li><strong>Only one Go version was tested.</strong> <code>go.mod</code> says <code>go 1.26.0</code>, the
     lowest version go-gemara allows, but I only tested with 1.27.5.</li>
-    <li><strong>The repo has no license yet.</strong> I have to choose one before I publish it.</li>
+    <li><strong>The repo has no license yet.</strong> I still have to choose one.</li>
   </ol>
 </main>
+<footer>
+  <p>gemara-check findings. All runs were done on 2026-12-16 on one laptop.
+  <a href="about.html#source">Source</a></p>
+</footer>
 </body>
 </html>

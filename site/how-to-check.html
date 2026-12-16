@@ -8,17 +8,18 @@
 </head>
 <body>
 <header>
-  <nav>
+  <nav aria-label="Pages">
     <a href="index.html">Summary</a>
     <a href="findings.html">Findings</a>
     <a href="how-to-check.html" aria-current="page">How to check</a>
+    <a href="about.html">About</a>
   </nav>
 </header>
 <main>
   <h1>How to check</h1>
   <p>All commands are for Windows PowerShell. Click a command block to select all of it, then press Ctrl+C.</p>
   <ul>
-    <li>You need Go 1.26 or newer, and the source code from <a href="https://github.com/rishitamimmithi/gemara-check">github.com/rishitamimmithi/gemara-check</a>.</li>
+    <li>You need Go 1.26.0 or newer, and the source code. See <a href="about.html#source">Source</a>.</li>
     <li>If <code>drift</code> or <code>scaling</code> is an unknown command, your copy of the code is older
     than these pages.</li>
     <li>Paths that start with <code>C:\Users\rishi</code> are my folders. Change them to yours.</li>
@@ -34,7 +35,8 @@ git log --oneline
 go vet ./...
 go test ./...
 go build ./cmd/gemara-check</code></pre>
-  <p>Expect <code>ok</code> for all 7 packages.</p>
+  <p>Expect <code>ok</code> for all 7 packages. Sometimes <code>cmd/gemara-check</code> fails with
+  <code>too quick to time</code>. Then run it again. It is a <a href="findings.html#tests">known problem</a>.</p>
 
   <h2 id="examples">Good and bad sample files</h2>
 <pre class="cmd"><code>.\gemara-check.exe examples .\testdata\good --schema .\testdata\schema-v1.6.0
@@ -163,9 +165,27 @@ foreach ($s in $snippets) {
 
   <h2 id="growth">How validation time grows with document size</h2>
   <p>These need the setup block above.</p>
+  <h3>The AuditLog guard</h3>
+  <p>This makes a second copy of main, adds the guard to <code>auditlog.cue</code> and times both copies. The first
+  two <code>scaling</code> commands took 14 to 23 seconds each, the last one 64 seconds.</p>
+<pre class="cmd"><code>Expand-Archive -Force "$T\gemara-main.zip" "$T\gemara-guard"
+$file = "$T\gemara-guard\auditlog.cue"
+$old = 'for id, occurrences in _evidenceByID {'
+$new = 'for id, occurrences in _evidenceByID if len(occurrences) &gt; 1 {'
+[IO.File]::WriteAllText($file, [IO.File]::ReadAllText($file).Replace($old, $new))
+.\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
+.\gemara-check.exe scaling "$T\gemara-guard" --small 50 --large 100
+.\gemara-check.exe scaling "$T\gemara-guard" --small 100 --large 200</code></pre>
+  <p>Look at the AuditLog row. Expect much shorter times with the guard. The EvaluationLog rows stay slow, so the exit
+  code is still 1.</p>
+  <h3>Main and v1.6.0</h3>
 <pre class="cmd"><code>.\gemara-check.exe scaling "$T\gemara-main" --small 50 --large 100
 .\gemara-check.exe scaling .\testdata\schema-v1.6.0 --small 50 --large 100</code></pre>
   <p>The times and ratios are different on every run and on every computer.</p>
 </main>
+<footer>
+  <p>gemara-check findings. All runs were done on 2026-12-16 on one laptop.
+  <a href="about.html#source">Source</a></p>
+</footer>
 </body>
 </html>
