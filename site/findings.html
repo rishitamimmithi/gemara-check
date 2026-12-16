@@ -53,7 +53,7 @@
       </table>
     </div>
     <h3>The old program</h3>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge no">Not yet reproduced by the author</span> This check is optional.</p>
     <p>My old program, run on the same files, gave the same totals, the same 332 surviving changes and the same
     30 invalid changes. The old program and the new command share the same logic, so this shows the move was
     correct. It does not check the method itself.</p>
@@ -179,7 +179,7 @@
 
   <article class="card" id="timing">
     <h2>6. Validation time for an EvaluationLog</h2>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span> In a single run. My own times are at the end.</p>
     <p><strong>Question:</strong> how long does an EvaluationLog take to validate?</p>
     <p><strong>Result:</strong> main was slower than v1.6.0 at every size. The pattern was the same in all three
     runs, but the times moved.</p>
@@ -237,6 +237,18 @@
     <p><strong>What it does not show:</strong> which rule takes the time. I only timed the whole schema.
     <a href="https://github.com/gemaraproj/gemara/issues/761">Gemara issue #761</a> says it is the evidence-ID reuse
     check. Other computers were not tested. <a href="#growth">Finding 7</a> has other document shapes.</p>
+
+    <h3>My own run</h3>
+    <p>A single run of the first command. Middle times only:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>25</th><th>50</th><th>100</th><th>200</th></tr>
+        <tr><td>v1.6.0</td><td>25.1 ms</td><td>43.6 ms</td><td>73.6 ms</td><td>156.1 ms</td></tr>
+        <tr><td>main</td><td>58.0 ms</td><td>215.8 ms</td><td>1339.9 ms</td><td>9599.9 ms</td></tr>
+      </table>
+    </div>
+    <p>Main was slower at every size. From 100 to 200 assessments, the middle time grew 7.2 times on main and 2.1
+    times on v1.6.0, inside the ranges above.</p>
     <p><a href="how-to-check.html#timing">How to check this</a></p>
   </article>
 
@@ -274,7 +286,7 @@ python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
     <p>On main it can take several minutes. No table here comes from it.</p>
 
     <h3 id="growth-runs">Other runs</h3>
-    <p><span class="badge no">Not yet reproduced by the author</span></p>
+    <p><span class="badge yes">Reproduced by the author</span> In a single run with sizes 50 and 100.</p>
     <p>The same check with the <code>scaling</code> command. These are the AuditLog rows:</p>
     <div class="table-wrap">
       <table>
@@ -289,6 +301,16 @@ python C:\Users\rishi\gemara-check\scripts\scaling_ratio.py</code></pre>
     <p>The AuditLog was much faster with the guard at every size. One guarded ratio was still above 3, but its times
     were short, and short times move a lot. The EvaluationLog shapes stayed slow, because this copy changes only
     <code>auditlog.cue</code>. I did not run the AuditLog on main with 200 results here.</p>
+    <p>My own run, a single run with sizes 50 and 100:</p>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Schema</th><th>50</th><th>100</th><th>Ratio</th></tr>
+        <tr><td>main</td><td>249.8 ms</td><td>1556.9 ms</td><td>6.23 above threshold</td></tr>
+        <tr><td>with the guard</td><td>50.7 ms</td><td>97.1 ms</td><td>1.91</td></tr>
+      </table>
+    </div>
+    <p>The EvaluationLog with evidence stayed slow in both copies, with a ratio of 5.32 on main and 6.45 with the
+    guard.</p>
     <h3 id="growth-earlier">Earlier runs</h3>
     <p><span class="badge yes">Reproduced by the author</span></p>
     <p>These are from before the guard was tried:</p>

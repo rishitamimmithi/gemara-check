@@ -49,9 +49,14 @@ Main results:
 - `scaling` on main and v1.6.0 with sizes 50 and 100: all ratios above 3 on main and under 3 on v1.6.0.
 - The AuditLog cause and fix, with the times in section 7 of `FINDINGS.md`. The script is `scripts/audit_scaling.py`,
   and the command is in the same section.
+- `scaling` with the AuditLog guard, sizes 50 and 100, a single run: the AuditLog ratio went from 6.23 on main to
+  1.91 with the guard. The EvaluationLog stayed slow in both copies.
+- The EvaluationLog times in section 6 of `FINDINGS.md`, a single run: main was slower at every size, and from 100
+  to 200 assessments main grew 7.2 times and v1.6.0 2.1 times.
 - `go test` passes in all 7 packages.
 
-Everything else is not yet reproduced by the author.
+Everything else is not yet reproduced by the author. That includes the run of my old coverage program, which is
+optional.
 
 ## Not done, and why
 

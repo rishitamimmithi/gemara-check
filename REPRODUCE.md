@@ -19,9 +19,9 @@ When one gives the expected result, change its mark in `FINDINGS.md`, `STATUS.md
 | 10 | Fixed #28 documents on main | 1 second | Reproduced |
 | 11 | Coverage breakdown by kind of change | 1 second if `report.md` is there, else 3 to 4 minutes | Reproduced |
 | 12 | `scaling` on main and v1.6.0 | 30 seconds | Reproduced |
-| 13 | `scaling` with the AuditLog guard | 2 minutes, or 2.5 with the repeat | Not yet |
-| 14 | Old coverage program gives the same totals | 3 to 4 minutes | Not yet |
-| 15 | EvaluationLog times | 4 to 5 minutes for all 3 runs | Not yet |
+| 13 | `scaling` with the AuditLog guard | 2 minutes, or 2.5 with the repeat | Reproduced, single run |
+| 14 | Old coverage program gives the same totals | 3 to 4 minutes | Not yet, optional |
+| 15 | EvaluationLog times | 4 to 5 minutes for all 3 runs | Reproduced, single run |
 
 ## Before you start
 
@@ -293,10 +293,16 @@ $new = 'for id, occurrences in _evidenceByID if len(occurrences) > 1 {'
 The times will not match exactly. Look at the AuditLog row: it should be much faster with the guard. The EvaluationLog
 rows stay slow, so the exit code is still 1.
 
+Reproduced by the author, in a single run with sizes 50 and 100. AuditLog with evidence: 249.8 ms to 1556.9 ms on
+main, ratio 6.23, and 50.7 ms to 97.1 ms with the guard, ratio 1.91. EvaluationLog with evidence stayed slow in both,
+with ratios of 5.32 and 6.45.
+
 Time: about 2 minutes. The first two `scaling` commands took 14 to 23 seconds each and the last one 64 seconds. Run the
 first two again for run 2, which adds about 40 seconds.
 
 ### 14. Old coverage program gives the same totals
+
+Not yet reproduced. This one is optional.
 
 `FINDINGS.md` says my old program gave the same totals, but not how to run it. These commands follow its own README.
 I changed the output name so that the old `result.txt` is kept:
@@ -341,6 +347,10 @@ The times will not match exactly. Look for the pattern: main is slower at every 
 middle time grew 6.7 to 9.2 times on main and 1.9 to 2.1 times on v1.6.0.
 
 Time: about 1.5 minutes per command, so 4 to 5 minutes for all three. I worked this out from the times above.
+
+Reproduced by the author, in a single run of the first command. Middle times at 25, 50, 100 and 200 assessments:
+v1.6.0 25.1, 43.6, 73.6 and 156.1 ms, main 58.0, 215.8, 1339.9 and 9599.9 ms. From 100 to 200, main grew 7.2 times
+and v1.6.0 2.1 times.
 
 ## No command in the notes
 

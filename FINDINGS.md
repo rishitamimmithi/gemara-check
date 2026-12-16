@@ -17,8 +17,8 @@ The last two columns mean different things:
 | 3 | Do the website examples validate? | Yes on v1.6.0. Policy and risk catalog fail on main | Yes | Yes. The second check with `cue` is spot-checked, 4 of 30 cases |
 | 4 | Do the gemara-ai skills validate? | Not answered, they have no whole documents | Yes (no files found) | Yes |
 | 5 | Do the templates from pull request #28 fail? | Yes on v1.6.0, and the fixed ones pass | Yes | Yes, on v1.6.0 and on main |
-| 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Not yet |
-| 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix, and for the earlier runs. Not yet for the runs with the guard |
+| 6 | How long does an EvaluationLog take to validate? | Main was slower than v1.6.0 at every size | Same pattern in 3 runs, times differ | Yes, in one run |
+| 7 | Does the time grow faster than the document? | On main, yes. For an AuditLog the cause is the evidence-ID reuse check | Main: over 3 in every run, ratios differ. v1.6.0: 1 run | Yes for the AuditLog cause and fix, for the earlier runs, and for the runs with the guard in one run |
 
 Checks of the tool on its own sample files. The commands are in `STATUS.md`:
 
@@ -66,7 +66,7 @@ In raw errors, I shortened the temporary folder to `$T`.
 ```
 
 Reproduced by the author: the totals and the breakdown by kind of change below. Not yet reproduced by the author:
-the run of my old program.
+the run of my old program. That check is optional.
 
 This matches my known result. Two runs of the final version gave identical reports. My old program, run again on the same files,
 gave the same totals, the same 332 surviving changes and the same 30 invalid changes.
@@ -266,6 +266,8 @@ All 3 files are `REGRESSED`, each with this error.
 
 ## 6. Validation time for an EvaluationLog
 
+Reproduced by the author, in a single run. My own middle times are at the end of this section.
+
 ```powershell
 .\gemara-check.exe bench .\testdata\schema-v1.6.0 --compare "$T\gemara-main" --sizes "25,50,100,200"
 ```
@@ -323,6 +325,16 @@ On v1.6.0 it was 1.9 to 2.1 times longer.
 What it does not show: which rule takes the time. I only timed the whole schema. Gemara issue #761 says it is
 the evidence-ID reuse check. Other computers were not tested. Section 7 has other document shapes.
 
+My own run, a single run of the first command. Middle times only:
+
+| Schema | 25 | 50 | 100 | 200 |
+|---|---|---|---|---|
+| v1.6.0 | 25.1 ms | 43.6 ms | 73.6 ms | 156.1 ms |
+| main | 58.0 ms | 215.8 ms | 1339.9 ms | 9599.9 ms |
+
+Main was slower at every size. From 100 to 200 assessments, the middle time grew 7.2 times on main and 2.1 times
+on v1.6.0, inside the ranges above.
+
 ## 7. How validation time grows with document size
 
 ### Cause of the slow AuditLog
@@ -366,7 +378,7 @@ On main it can take several minutes. No table here comes from it. It mentions `f
 
 ### The same check with a command
 
-Not yet reproduced by the author.
+Reproduced by the author, in a single run with sizes 50 and 100. My own times are at the end of this section.
 
 This makes a second copy of main, adds the guard to `auditlog.cue` and times both copies. `$T` is set up as above:
 
@@ -404,6 +416,16 @@ The first two `scaling` commands took 14 to 23 seconds each, the last one 64 sec
 The AuditLog was much faster with the guard at every size. One guarded ratio was still above 3, but its times were
 short, and short times move a lot. The two EvaluationLog shapes stayed slow, because this copy changes only
 `auditlog.cue`. I did not run the AuditLog on main with 200 results here.
+
+My own run, a single run with sizes 50 and 100:
+
+| Schema | Shape | 50 | 100 | Ratio |
+|---|---|---|---|---|
+| main | AuditLog with evidence | 249.8 ms | 1556.9 ms | 6.23 above threshold |
+| with the guard | AuditLog with evidence | 50.7 ms | 97.1 ms | 1.91 |
+
+As before, the AuditLog was much faster with the guard. The EvaluationLog with evidence stayed slow in both copies,
+with a ratio of 5.32 on main and 6.45 with the guard. Only the ratios were noted for it.
 
 ### Earlier runs
 
