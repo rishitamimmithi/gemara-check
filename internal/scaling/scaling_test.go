@@ -69,7 +69,8 @@ func TestMeasure(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result, err := Measure(value, bench.Shapes[0], 5, 10)
+			// Windows can measure a much smaller document as 0 ms.
+			result, err := Measure(value, bench.Shapes[0], 100, 101)
 			if test.want != "" {
 				if err == nil || !strings.Contains(err.Error(), test.want) {
 					t.Errorf("want an error with %q, got: %v", test.want, err)

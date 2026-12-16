@@ -44,10 +44,11 @@ func TestCommands(t *testing.T) {
 		{"drift without to", []string{"drift", testdata + "good", "--from", testSchema}, exitError, "--from and --to are required"},
 		{"drift missing schema", []string{"drift", testdata + "good", "--from", testSchema, "--to", "nowhere"}, exitError, "load schema from nowhere"},
 		// The thresholds are far from any real ratio, so the exit code is the same on every computer.
-		{"scaling under threshold", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "| AuditLog with evidence | "},
-		{"scaling long list", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "| EvaluationLog with one long evidence list | "},
-		{"scaling above threshold", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e-9"}, exitFail, "above threshold"},
-		{"scaling caveat", []string{"scaling", testSchema, "--small", "5", "--large", "10", "--threshold", "1e9"}, exitOK, "timings come from one machine"},
+		// Size 100 takes tens of milliseconds. Windows can measure a much smaller document as 0 ms.
+		{"scaling under threshold", []string{"scaling", testSchema, "--small", "100", "--large", "101", "--threshold", "1e9"}, exitOK, "| AuditLog with evidence | "},
+		{"scaling long list", []string{"scaling", testSchema, "--small", "100", "--large", "101", "--threshold", "1e9"}, exitOK, "| EvaluationLog with one long evidence list | "},
+		{"scaling above threshold", []string{"scaling", testSchema, "--small", "100", "--large", "101", "--threshold", "1e-9"}, exitFail, "above threshold"},
+		{"scaling caveat", []string{"scaling", testSchema, "--small", "100", "--large", "101", "--threshold", "1e9"}, exitOK, "timings come from one machine"},
 		{"scaling sizes in the wrong order", []string{"scaling", testSchema, "--small", "10", "--large", "5"}, exitError, "--large must be above --small"},
 		{"scaling size zero", []string{"scaling", testSchema, "--small", "0"}, exitError, "--small must be above 0"},
 		{"scaling threshold zero", []string{"scaling", testSchema, "--threshold", "0"}, exitError, "--threshold must be above 0"},
